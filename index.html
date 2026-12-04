@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to my Website</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      /* Palette from Arounda Typography Poster */
+      --accent-orange: #FF6D29;
+      --warm-brown: #453027;
+      --deep-charcoal: #161316;
+      --silver-grey: #BABABA;
+      --pure-white: #FFFFFF;
+
+      /* Derived Surface & Glow Variables */
+      --bg-darkest: #0e0b0d;
+      --card-surface: rgba(22, 19, 22, 0.78);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --border-glow: rgba(255, 109, 41, 0.55);
+      --orange-glow-soft: rgba(255, 109, 41, 0.25);
+      --orange-glow-strong: rgba(255, 109, 41, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--deep-charcoal);
+      background-image:
+        radial-gradient(circle at 18% 42%, rgba(255, 109, 41, 0.42) 0%, rgba(69, 48, 39, 0.55) 38%, rgba(22, 19, 22, 0.96) 78%),
+        radial-gradient(circle at 82% 85%, rgba(69, 48, 39, 0.45) 0%, var(--deep-charcoal) 65%);
+      color: var(--pure-white);
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Warm Glow inspired by poster lighting */
+    .ambient-glow {
+      position: fixed;
+      top: 15%;
+      left: -10%;
+      width: 65vw;
+      height: 65vh;
+      background: radial-gradient(circle at center, rgba(255, 109, 41, 0.24) 0%, rgba(69, 48, 39, 0.12) 45%, transparent 72%);
+      filter: blur(45px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient-glow-secondary {
+      position: fixed;
+      bottom: -15%;
+      right: -10%;
+      width: 60vw;
+      height: 55vh;
+      background: radial-gradient(circle at center, rgba(69, 48, 39, 0.45) 0%, transparent 70%);
+      filter: blur(50px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Main Glass Container */
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 920px;
+      background: linear-gradient(155deg, rgba(69, 48, 39, 0.48) 0%, rgba(22, 19, 22, 0.88) 65%, rgba(16, 14, 16, 0.94) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      padding: 3.2rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.72),
+        0 0 60px rgba(255, 109, 41, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+
+    /* Exit animation state */
+    .container.exiting {
+      transform: scale(0.95) translateY(-16px);
+      opacity: 0;
+    }
+
+    /* --- TOP-CENTERED HERO HEADER --- */
+    .hero-header {
+      max-width: 650px;
+      margin-bottom: 2.2rem;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2.25rem, 4.6vw, 3.45rem);
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -0.015em;
+      background: linear-gradient(95deg, var(--pure-white) 25%, #ffd2bc 68%, var(--accent-orange) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 8px 30px rgba(255, 109, 41, 0.15);
+      margin-bottom: 0.95rem;
+    }
+
+    .hero-subtitle {
+      font-size: 0.98rem;
+      line-height: 1.65;
+      color: var(--silver-grey);
+      font-weight: 400;
+    }
+
+    /* --- CENTER 16:9 INTERACTIVE VIDEO SECTION --- */
+    .video-section {
+      width: 100%;
+      max-width: 660px;
+      margin-bottom: 2.4rem;
+    }
+
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: radial-gradient(circle at center, #2d201b 0%, var(--deep-charcoal) 92%);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.65),
+        0 0 32px rgba(255, 109, 41, 0.14);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .video-frame:hover {
+      border-color: var(--border-glow);
+      box-shadow:
+        0 24px 50px rgba(0, 0, 0, 0.72),
+        0 0 42px rgba(255, 109, 41, 0.28);
+    }
+
+    .video-frame video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .video-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.05rem;
+      background: radial-gradient(circle at center, rgba(255, 109, 41, 0.18) 0%, rgba(22, 19, 22, 0.88) 82%);
+      transition: opacity 0.3s ease;
+    }
+
+    .video-placeholder.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .play-btn {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: rgba(69, 48, 39, 0.82);
+      border: 1.5px solid var(--accent-orange);
+      color: var(--pure-white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(255, 109, 41, 0.42);
+      transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .play-btn svg {
+      margin-left: 3px;
+      color: var(--accent-orange);
+      transition: color 0.25s ease;
+    }
+
+    .play-btn:hover {
+      transform: scale(1.08);
+      background: var(--accent-orange);
+      box-shadow: 0 0 36px rgba(255, 109, 41, 0.72);
+    }
+
+    .play-btn:hover svg {
+      color: var(--pure-white);
+    }
+
+    .play-pulse {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent-orange);
+      animation: pulseRing 2.2s infinite;
+    }
+
+    .video-caption {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      color: var(--silver-grey);
+    }
+
+    /* Minimal Bottom Video Controls */
+    .video-controls {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 0.75rem 1.2rem;
+      background: linear-gradient(to top, rgba(14, 11, 13, 0.94), transparent);
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      z-index: 2;
+    }
+
+    .ctrl-btn {
+      background: none;
+      border: none;
+      color: var(--silver-grey);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s ease;
+    }
+
+    .ctrl-btn:hover {
+      color: var(--accent-orange);
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--accent-orange);
+      border-radius: 999px;
+      box-shadow: 0 0 8px var(--accent-orange);
+      transition: width 0.1s linear;
+    }
+
+    .time-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--silver-grey);
+    }
+
+    /* --- BOTTOM CTA SECTION --- */
+    .cta-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .continue-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.95rem 2.25rem;
+      border-radius: 999px;
+      /* Dark initial/default state */
+      background: linear-gradient(145deg, #221b18 0%, var(--deep-charcoal) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      color: var(--silver-grey);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease;
+    }
+
+    /* Left-to-right warm orange gradient fill layer behind text */
+    .continue-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--accent-orange) 0%, #c84b14 55%, var(--warm-brown) 100%);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+      border-radius: inherit;
+    }
+
+    /* Ensure button label and arrows sit cleanly above the fill layer */
+    .btn-text,
+    .btn-arrows {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Shine Sweep Element (inactive by default) */
+    .btn-shine {
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(255, 255, 255, 0.48),
+        transparent
+      );
+      transform: skewX(-25deg);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Expand warm orange fill from left to right on hover */
+    .continue-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      border-color: rgba(255, 255, 255, 0.45);
+      color: var(--pure-white);
+      box-shadow:
+        0 14px 38px rgba(255, 109, 41, 0.62),
+        0 0 24px rgba(255, 109, 41, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .continue-btn:hover::before {
+      transform: scaleX(1);
+    }
+
+    .continue-btn:hover .btn-shine {
+      opacity: 1;
+      animation: shineSweep 1.1s ease-in-out infinite;
+    }
+
+    .continue-btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-arrows {
+      display: flex;
+      align-items: center;
+      color: var(--silver-grey);
+      transition: transform 0.3s ease, color 0.3s ease;
+    }
+
+    .continue-btn:hover .btn-arrows {
+      transform: translateX(5px);
+      color: var(--pure-white);
+    }
+
+    /* Burst Animation on Click */
+    .continue-btn.clicked {
+      color: var(--pure-white);
+      border-color: rgba(255, 255, 255, 0.5);
+      animation: btnBurst 0.55s forwards;
+    }
+
+    .continue-btn.clicked::before {
+      transform: scaleX(1);
+    }
+
+    /* Shine Sweep Element (inactive by default) */
+    .btn-shine {
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(255, 255, 255, 0.48),
+        transparent
+      );
+      transform: skewX(-25deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Activate warm orange glow, gradient fill & sweep shine only on hover */
+    .continue-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      background: linear-gradient(135deg, var(--accent-orange) 0%, #c84b14 55%, var(--warm-brown) 100%);
+      border-color: rgba(255, 255, 255, 0.45);
+      color: var(--pure-white);
+      box-shadow:
+        0 14px 38px rgba(255, 109, 41, 0.62),
+        0 0 24px rgba(255, 109, 41, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .continue-btn:hover .btn-shine {
+      opacity: 1;
+      animation: shineSweep 1.1s ease-in-out infinite;
+    }
+
+    .continue-btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-arrows {
+      display: flex;
+      align-items: center;
+      color: var(--silver-grey);
+      transition: transform 0.3s ease, color 0.3s ease;
+    }
+
+    .continue-btn:hover .btn-arrows {
+      transform: translateX(5px);
+      color: var(--pure-white);
+    }
+
+    /* Burst Animation on Click */
+    .continue-btn.clicked {
+      background: linear-gradient(135deg, var(--accent-orange) 0%, #c84b14 55%, var(--warm-brown) 100%);
+      color: var(--pure-white);
+      border-color: rgba(255, 255, 255, 0.5);
+      animation: btnBurst 0.55s forwards;
+    }
+
+    .cta-hint {
+      font-size: 0.76rem;
+      color: var(--silver-grey);
+      opacity: 0.8;
+      letter-spacing: 0.04em;
+    }
+
+    /* --- FULL-SCREEN TRANSITION OVERLAY --- */
+    .page-transition-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, var(--warm-brown) 0%, var(--deep-charcoal) 85%);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.3rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.55s ease;
+    }
+
+    .page-transition-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .loader-ring {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.14);
+      border-top-color: var(--accent-orange);
+      box-shadow: 0 0 20px rgba(255, 109, 41, 0.35);
+      animation: spinLoader 0.85s linear infinite;
+    }
+
+    .transition-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      letter-spacing: 0.22em;
+      color: var(--pure-white);
+    }
+
+    .demo-reset-btn {
+      margin-top: 0.75rem;
+      padding: 0.55rem 1.2rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--silver-grey);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+
+    .demo-reset-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .demo-reset-btn:hover {
+      background: var(--accent-orange);
+      border-color: var(--accent-orange);
+      color: var(--pure-white);
+    }
+
+    /* Keyframes */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      70% { transform: scale(1.28); opacity: 0; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+
+    @keyframes shineSweep {
+      0% { left: -100%; }
+      100% { left: 160%; }
+    }
+
+    @keyframes btnBurst {
+      0% { transform: scale(1); }
+      40% { transform: scale(0.92); box-shadow: 0 0 0 0 rgba(255, 109, 41, 0.8); }
+      100% { transform: scale(1.08); box-shadow: 0 0 0 32px rgba(255, 109, 41, 0); }
+    }
+
+    @keyframes spinLoader {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 640px) {
+      .container {
+        padding: 2.2rem 1.35rem;
+        border-radius: 22px;
+      }
+
+      .continue-btn {
+        padding: 0.85rem 1.65rem;
+        font-size: 0.78rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Warm Ambient Lighting -->
+  <div class="ambient-glow"></div>
+  <div class="ambient-glow-secondary"></div>
+
+  <!-- Full-Screen Transition Overlay -->
+  <div class="page-transition-overlay" id="transition-overlay">
+    <div class="loader-ring"></div>
+    <span class="transition-text" id="transition-text">ENTERING EXPERIENCE...</span>
+    <button class="demo-reset-btn" id="demo-reset-btn">RETURN TO INTRO</button>
+  </div>
+
+  <!-- Main Glassmorphic Container -->
+  <main class="container" id="main-container">
+    <!-- Top-Centered Header -->
+    <header class="hero-header">
+      <h1 class="hero-title">Welcome to my Website</h1>
+      <p class="hero-subtitle">
+        Building modern, reliable, and fast digital experiences with a focus on clean UI and solid engineering.
+      </p>
+    </header>
+
+    <!-- Centered 16:9 Interactive Video Frame -->
+    <section class="video-section">
+      <div class="video-frame" id="video-frame">
+        <!-- Replace source src with your actual video file path -->
+        <video id="intro-video" preload="metadata">
+          <source src="" type="video/mp4" />
+          Your browser does not support the video tag.
+        </video>
+
+        <!-- Custom Play Placeholder Overlay -->
+        <div class="video-placeholder" id="video-placeholder">
+          <button class="play-btn" id="play-btn" aria-label="Play Intro Video">
+            <span class="play-pulse"></span>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+          </button>
+          <span class="video-caption" id="video-caption">[ Watch Intro Video ]</span>
+        </div>
+
+        <!-- Minimal Bottom Video Controls -->
+        <div class="video-controls">
+          <button class="ctrl-btn" id="mini-play-btn" title="Play / Pause" aria-label="Play or Pause">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+          </button>
+          <div class="progress-bar" id="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <span class="time-display" id="time-display">00:00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Pill CTA Button -->
+    <footer class="cta-section">
+      <button class="continue-btn" id="continue-btn">
+        <span class="btn-shine"></span>
+        <span class="btn-text">CONTINUE TO ENTER</span>
+        <span class="btn-arrows">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="13 17 18 12 13 7"></polyline>
+            <polyline points="6 17 11 12 6 7"></polyline>
+          </svg>
+        </span>
+      </button>
+      <span class="cta-hint">Click to transition</span>
+    </footer>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const video = document.getElementById('intro-video');
+      const placeholder = document.getElementById('video-placeholder');
+      const videoCaption = document.getElementById('video-caption');
+      const playBtn = document.getElementById('play-btn');
+      const miniPlayBtn = document.getElementById('mini-play-btn');
+      const progressBar = document.getElementById('progress-bar');
+      const progressFill = document.getElementById('progress-fill');
+      const timeDisplay = document.getElementById('time-display');
+
+      const continueBtn = document.getElementById('continue-btn');
+      const container = document.getElementById('main-container');
+      const transitionOverlay = document.getElementById('transition-overlay');
+      const transitionText = document.getElementById('transition-text');
+      const demoResetBtn = document.getElementById('demo-reset-btn');
+
+      // --- DEMO VIDEO SIMULATION (If no external MP4 source is attached) ---
+      let isSimulatedPlaying = false;
+      let simInterval = null;
+      let simSeconds = 0;
+      const simDuration = 45; // 00:45 demo duration
+
+      function formatTime(secs) {
+        const m = Math.floor(secs / 60).toString().padStart(2, '0');
+        const s = Math.floor(secs % 60).toString().padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function setPlayIcon(isPlaying) {
+        miniPlayBtn.innerHTML = isPlaying
+          ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>`
+          : `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>`;
+      }
+
+      function toggleVideo() {
+        const sourceEl = video.querySelector('source');
+        const hasRealVideo = sourceEl && sourceEl.getAttribute('src');
+
+        if (hasRealVideo) {
+          if (video.paused) {
+            video.play();
+            placeholder.classList.add('hidden');
+            setPlayIcon(true);
+          } else {
+            video.pause();
+            placeholder.classList.remove('hidden');
+            setPlayIcon(false);
+          }
+          return;
+        }
+
+        // Interactive Demo Preview Playback when no MP4 file is linked
+        if (!isSimulatedPlaying) {
+          isSimulatedPlaying = true;
+          setPlayIcon(true);
+          videoCaption.textContent = '[ Playing Intro Preview... ]';
+          playBtn.style.transform = 'scale(0.92)';
+
+          simInterval = setInterval(() => {
+            simSeconds += 0.25;
+            if (simSeconds >= simDuration) {
+              simSeconds = 0;
+              toggleVideo();
+              return;
+            }
+            const pct = (simSeconds / simDuration) * 100;
+            progressFill.style.width = `${pct}%`;
+            timeDisplay.textContent = formatTime(simSeconds);
+          }, 250);
+        } else {
+          isSimulatedPlaying = false;
+          setPlayIcon(false);
+          videoCaption.textContent = '[ Watch Intro Video ]';
+          playBtn.style.transform = '';
+          clearInterval(simInterval);
+        }
+      }
+
+      playBtn.addEventListener('click', toggleVideo);
+      miniPlayBtn.addEventListener('click', toggleVideo);
+
+      video.addEventListener('timeupdate', () => {
+        if (!video.duration) return;
+        const percent = (video.currentTime / video.duration) * 100;
+        progressFill.style.width = `${percent}%`;
+        timeDisplay.textContent = formatTime(video.currentTime);
+      });
+
+      progressBar.addEventListener('click', (e) => {
+        const rect = progressBar.getBoundingClientRect();
+        const pos = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+
+        if (video.duration) {
+          video.currentTime = pos * video.duration;
+        } else {
+          simSeconds = pos * simDuration;
+          progressFill.style.width = `${pos * 100}%`;
+          timeDisplay.textContent = formatTime(simSeconds);
+        }
+      });
+
+      // --- CTA BUTTON BURST & FULL-SCREEN TRANSITION ---
+      continueBtn.addEventListener('click', () => {
+        // 1. Trigger button burst animation
+        continueBtn.classList.add('clicked');
+
+        // 2. Smoothly shrink & fade out main container
+        setTimeout(() => {
+          container.classList.add('exiting');
+        }, 200);
+
+        // 3. Reveal full-screen transition overlay
+        setTimeout(() => {
+          transitionOverlay.classList.add('active');
+        }, 420);
+
+        // 4. Show demo transition state (or replace with window.location.href = 'home.html')
+        setTimeout(() => {
+          transitionText.textContent = 'WELCOME INSIDE // READY';
+          demoResetBtn.classList.add('visible');
+        }, 1450);
+      });
+
+      // Allow returning to the intro screen in demo mode
+      demoResetBtn.addEventListener('click', () => {
+        demoResetBtn.classList.remove('visible');
+        transitionOverlay.classList.remove('active');
+        setTimeout(() => {
+          container.classList.remove('exiting');
+          continueBtn.classList.remove('clicked');
+          transitionText.textContent = 'ENTERING EXPERIENCE...';
+        }, 350);
+      });
+    });
+  </script>
+</body>
+</html>
