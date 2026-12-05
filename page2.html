@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Computational Complexity — Interactive Guide</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            /* Palet Warna Utama */
+            --accent-orange: #FF6D29;
+            --accent-amber: #FFB26B;
+            --accent-espresso: #453027;
+            --bg-charcoal: #161316;
+            --text-silver: #BABABA;
+            --text-white: #FFFFFF;
+
+            --border-subtle: rgba(186, 186, 186, 0.16);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            height: 100vh;
+            background-color: var(--bg-charcoal);
+            background-image:
+                radial-gradient(circle at 18% 20%, rgba(255, 109, 41, 0.18) 0%, transparent 45%),
+                radial-gradient(circle at 82% 80%, rgba(69, 48, 39, 0.42) 0%, transparent 52%),
+                radial-gradient(circle at 50% 50%, #261b18 0%, var(--bg-charcoal) 88%);
+            color: var(--text-white);
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            position: relative;
+            animation: pageFadeIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes pageFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Animasi keluar halus pada konten sebelum layar loading penuh muncul */
+        body.exiting .top-header,
+        body.exiting .timeline-viewport,
+        body.exiting .detail-panel-wrapper,
+        body.exiting .top-back-btn {
+            opacity: 0;
+            transform: scale(0.97);
+            transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* --- OVERLAY TRANSISI & ECLIPSE ARC LOADER (SAMA PERSIS DENGAN INDEX.HTML) --- */
+        .page-transition-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: #050405;
+            background-image: radial-gradient(circle at center, #140d0a 0%, #030304 75%);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+
+        .page-transition-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .eclipse-loader {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: scale(0.9);
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .page-transition-overlay.active .eclipse-loader {
+            transform: scale(1);
+        }
+
+        /* Efek bayangan bulan (eclipse) di sisi dalam sabit cahaya */
+        .eclipse-inner-shadow {
+            position: absolute;
+            width: 176px;
+            height: 176px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 75% 45%, rgba(255, 109, 41, 0.14) 0%, rgba(12, 9, 8, 0.96) 62%, #050405 100%);
+            box-shadow: inset -14px 0 28px rgba(255, 109, 41, 0.16);
+            animation: rotateEclipse 2.6s linear infinite;
+        }
+
+        /* Layer SVG untuk sabit cahaya & fiber trails */
+        .eclipse-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        /* Sabit cahaya utama yang berputar halus */
+        .arc-main-group {
+            transform-origin: 120px 120px;
+            animation: rotateEclipse 2.2s cubic-bezier(0.45, 0.15, 0.55, 0.85) infinite;
+        }
+
+        /* Helai garis cahaya tipis sekunder yang berputar sedikit lebih cepat */
+        .arc-trails-group {
+            transform-origin: 120px 120px;
+            animation: rotateEclipse 1.75s linear infinite;
+        }
+
+        /* Helai garis halus ketiga untuk efek berlapis */
+        .arc-accent-group {
+            transform-origin: 120px 120px;
+            animation: rotateEclipse 3.1s linear infinite;
+        }
+
+        /* Teks LOADING di bagian tengah */
+        .eclipse-label {
+            position: relative;
+            z-index: 3;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.42em;
+            padding-left: 0.42em;
+            color: rgba(255, 255, 255, 0.62);
+            text-transform: uppercase;
+            animation: textShimmer 2.2s ease-in-out infinite;
+        }
+
+        @keyframes rotateEclipse {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes textShimmer {
+
+            0%,
+            100% {
+                opacity: 0.45;
+            }
+
+            50% {
+                opacity: 0.88;
+            }
+        }
+
+        /* Pola Grid Halus */
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+            background-size: 48px 48px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* --- TOMBOL KEMBALI DI POJOK KIRI ATAS --- */
+        .top-back-btn {
+            position: fixed;
+            top: 1.8rem;
+            left: 2rem;
+            z-index: 20;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.55rem 1.15rem;
+            border-radius: 999px;
+            background: rgba(22, 19, 22, 0.72);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-silver);
+            text-decoration: none;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .top-back-btn svg {
+            color: var(--accent-orange);
+            transition: transform 0.28s ease, color 0.28s ease;
+        }
+
+        .top-back-btn:hover {
+            background: linear-gradient(135deg, var(--accent-orange) 0%, #d95318 100%);
+            border-color: var(--accent-orange);
+            color: var(--text-white);
+            transform: translateX(-2px);
+            box-shadow: 0 10px 28px rgba(255, 109, 41, 0.38);
+        }
+
+        .top-back-btn:hover svg {
+            color: var(--text-white);
+            transform: translateX(-3px);
+        }
+
+        .top-back-btn.clicked {
+            background: linear-gradient(135deg, var(--accent-orange) 0%, #d95318 100%);
+            border-color: var(--accent-orange);
+            color: var(--text-white);
+            transform: scale(0.95);
+        }
+
+        /* --- HEADER SECTION --- */
+        .top-header {
+            position: relative;
+            z-index: 5;
+            text-align: center;
+            padding: 2rem 1.5rem 0;
+            flex-shrink: 0;
+        }
+
+        .main-title {
+            font-size: clamp(2rem, 4vw, 2.9rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text-white);
+        }
+
+        .main-title .dot {
+            color: var(--accent-orange);
+        }
+
+        .instruction-hint {
+            margin-top: 0.45rem;
+            font-size: 0.85rem;
+            color: var(--text-silver);
+            opacity: 0.85;
+            transition: opacity 0.3s ease;
+        }
+
+        /* --- VIEWPORT WAVE TIMELINE --- */
+        .timeline-viewport {
+            position: relative;
+            width: 100%;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        /* Cahaya Fokus Tengah Layar */
+        .center-focus-guide {
+            position: absolute;
+            top: 23%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 380px;
+            height: 380px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 109, 41, 0.14) 0%, transparent 70%);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            z-index: 0;
+        }
+
+        .timeline-viewport.zoomed .center-focus-guide {
+            opacity: 1;
+        }
+
+        /* Track yang menampung kurva & 4 logo angka */
+        .timeline-track {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 1280px;
+            height: 360px;
+            transform-origin: 0 0;
+            transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        /* SVG Gelombang Penghubung 4 Node */
+        .wave-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: visible;
+        }
+
+        /* --- ITEM NODE (4 LOGO ANGKA: 1, 2, 3, 4) --- */
+        .process-node {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.45s ease, filter 0.45s ease;
+        }
+
+        /* Koordinat 4 Node simetris */
+        .process-node[data-index="0"] {
+            left: 190px;
+            top: 245px;
+        }
+
+        .process-node[data-index="1"] {
+            left: 490px;
+            top: 115px;
+        }
+
+        .process-node[data-index="2"] {
+            left: 790px;
+            top: 245px;
+        }
+
+        .process-node[data-index="3"] {
+            left: 1090px;
+            top: 115px;
+        }
+
+        /* Redupkan node lain saat salah satu logo dipilih (Zoom-In) */
+        .timeline-track.has-selection .process-node:not(.active) {
+            opacity: 0.25;
+            filter: blur(1.5px);
+        }
+
+        .timeline-track.has-selection .process-node:not(.active):hover {
+            opacity: 0.85;
+            filter: blur(0);
+        }
+
+        /* --- TOMBOL LOGO HEKSAGONAL ANGKA 1, 2, 3, 4 --- */
+        .hex-btn {
+            position: relative;
+            z-index: 3;
+            width: 104px;
+            height: 118px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .hex-shape {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(145deg, #2e2320 0%, #171316 100%);
+            clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+            transition: background 0.35s ease;
+        }
+
+        .hex-border {
+            position: absolute;
+            inset: -2.5px;
+            background: rgba(186, 186, 186, 0.38);
+            clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+            z-index: -1;
+            transition: background 0.35s ease;
+        }
+
+        .hex-glow {
+            position: absolute;
+            inset: -22px;
+            background: radial-gradient(circle, rgba(255, 109, 41, 0.58) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+            z-index: -2;
+        }
+
+        .hex-number {
+            position: relative;
+            z-index: 2;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: var(--accent-orange);
+            letter-spacing: -0.02em;
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+
+        .hex-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .hex-btn:hover .hex-border {
+            background: var(--accent-orange);
+        }
+
+        /* Status Aktif Saat Logo Diklik */
+        .process-node.active .hex-btn {
+            transform: scale(1.12);
+        }
+
+        .process-node.active .hex-shape {
+            background: linear-gradient(145deg, var(--accent-orange) 0%, #c9480e 100%);
+        }
+
+        .process-node.active .hex-border {
+            background: var(--text-white);
+        }
+
+        .process-node.active .hex-glow {
+            opacity: 1;
+        }
+
+        .process-node.active .hex-number {
+            color: var(--text-white);
+        }
+
+        /* --- PANEL PENJELASAN MATERI --- */
+        .detail-panel-wrapper {
+            position: fixed;
+            bottom: 1.8rem;
+            left: 50%;
+            transform: translate(-50%, 40px);
+            z-index: 10;
+            width: 100%;
+            max-width: 960px;
+            padding: 0 1.5rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .detail-panel-wrapper.visible {
+            opacity: 1;
+            pointer-events: all;
+            transform: translate(-50%, 0);
+        }
+
+        .detail-card {
+            background: linear-gradient(155deg, rgba(69, 48, 39, 0.82) 0%, rgba(22, 19, 22, 0.97) 100%);
+            border: 1.5px solid rgba(255, 109, 41, 0.48);
+            border-radius: 26px;
+            padding: 1.85rem 2.3rem;
+            max-height: 54vh;
+            overflow-y: auto;
+            backdrop-filter: blur(22px);
+            box-shadow:
+                0 28px 70px rgba(0, 0, 0, 0.82),
+                inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            transition: transform 0.35s ease, opacity 0.3s ease;
+        }
+
+        .detail-card::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .detail-card::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            margin: 14px 0;
+        }
+
+        .detail-card::-webkit-scrollbar-thumb {
+            background: rgba(255, 109, 41, 0.45);
+            border-radius: 10px;
+        }
+
+        .detail-card::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-orange);
+        }
+
+        .detail-card.switching {
+            opacity: 0;
+            transform: translateY(8px) scale(0.98);
+        }
+
+        .detail-top-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.85rem;
+        }
+
+        .detail-step-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 0.95rem;
+            border-radius: 999px;
+            background: rgba(255, 109, 41, 0.18);
+            border: 1px solid rgba(255, 109, 41, 0.48);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--accent-orange);
+            letter-spacing: 0.09em;
+        }
+
+        .detail-title {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: var(--text-white);
+            margin-bottom: 0.85rem;
+            letter-spacing: -0.015em;
+        }
+
+        .detail-body {
+            font-size: 0.96rem;
+            line-height: 1.72;
+            color: var(--text-silver);
+        }
+
+        .detail-body p {
+            margin-bottom: 0.95rem;
+        }
+
+        .detail-body h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--accent-amber);
+            margin: 1.15rem 0 0.45rem;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .detail-body ul,
+        .detail-body ol {
+            padding-left: 1.35rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .detail-body li {
+            margin-bottom: 0.45rem;
+        }
+
+        .detail-body li strong {
+            color: var(--text-white);
+            font-weight: 600;
+        }
+
+        .math-inline {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.88em;
+            color: var(--accent-amber);
+            background: rgba(255, 109, 41, 0.12);
+            padding: 0.1rem 0.38rem;
+            border-radius: 5px;
+        }
+
+        /* Tabel Kelas Kompleksitas (Tahap 4) */
+        .complexity-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            margin: 1rem 0 1.25rem;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 109, 41, 0.28);
+            background: rgba(15, 13, 15, 0.65);
+        }
+
+        .complexity-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.87rem;
+        }
+
+        .complexity-table th {
+            background: rgba(255, 109, 41, 0.16);
+            color: var(--accent-amber);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            letter-spacing: 0.04em;
+            padding: 0.75rem 0.9rem;
+            border-bottom: 1px solid rgba(255, 109, 41, 0.28);
+        }
+
+        .complexity-table td {
+            padding: 0.75rem 0.9rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            vertical-align: top;
+            line-height: 1.55;
+            color: var(--text-silver);
+        }
+
+        .complexity-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .complexity-table td:first-child {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: var(--accent-orange);
+            white-space: nowrap;
+        }
+
+        .reduction-box {
+            background: rgba(255, 109, 41, 0.08);
+            border-left: 3px solid var(--accent-orange);
+            border-radius: 0 12px 12px 0;
+            padding: 0.95rem 1.15rem;
+            margin-top: 0.75rem;
+        }
+
+        .reduction-box h4 {
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: var(--text-white);
+            margin-bottom: 0.45rem;
+        }
+
+        @media (max-width: 640px) {
+            .top-back-btn {
+                top: 1rem;
+                left: 1rem;
+                padding: 0.45rem 0.9rem;
+                font-size: 0.7rem;
+            }
+
+            .top-header {
+                padding-top: 3.6rem;
+            }
+
+            .detail-panel-wrapper {
+                bottom: 1.1rem;
+                padding: 0 0.95rem;
+            }
+
+            .detail-card {
+                padding: 1.35rem 1.3rem;
+                max-height: 58vh;
+                border-radius: 20px;
+            }
+
+            .detail-title {
+                font-size: 1.22rem;
+            }
+
+            .detail-body {
+                font-size: 0.88rem;
+            }
+
+            .eclipse-loader {
+                width: 200px;
+                height: 200px;
+            }
+
+            .eclipse-inner-shadow {
+                width: 146px;
+                height: 146px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Overlay Animasi Transisi & Eclipse Loader (Sama Persis dengan index.html) -->
+    <div class="page-transition-overlay" id="transition-overlay">
+        <div class="eclipse-loader">
+            <div class="eclipse-inner-shadow"></div>
+
+            <svg class="eclipse-svg" viewBox="0 0 240 240">
+                <defs>
+                    <!-- Gradien utama sabit cahaya -->
+                    <linearGradient id="crescentGlow" x1="20%" y1="0%" x2="80%" y2="100%">
+                        <stop offset="0%" stop-color="#FF6D29" stop-opacity="0" />
+                        <stop offset="35%" stop-color="#FF6D29" stop-opacity="0.65" />
+                        <stop offset="72%" stop-color="#FFB26B" stop-opacity="0.95" />
+                        <stop offset="92%" stop-color="#FFFFFF" stop-opacity="1" />
+                        <stop offset="100%" stop-color="#FF6D29" stop-opacity="0" />
+                    </linearGradient>
+
+                    <!-- Gradien helai lintasan cahaya tipis -->
+                    <linearGradient id="trailStrand" x1="0%" y1="100%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+                        <stop offset="50%" stop-color="#FF6D29" stop-opacity="0.8" />
+                        <stop offset="100%" stop-color="#453027" stop-opacity="0" />
+                    </linearGradient>
+
+                    <!-- Gradien aura luar lembut -->
+                    <linearGradient id="outerAura" x1="10%" y1="10%" x2="90%" y2="90%">
+                        <stop offset="0%" stop-color="#FF6D29" stop-opacity="0" />
+                        <stop offset="55%" stop-color="#FF6D29" stop-opacity="0.45" />
+                        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+                    </linearGradient>
+
+                    <!-- Filter pendaran cahaya (Bloom) -->
+                    <filter id="softBloom" x="-30%" y="-30%" width="160%" height="160%">
+                        <feGaussianBlur stdDeviation="4.5" result="blur" />
+                        <feMerge>
+                            <feMergeNode in="blur" />
+                            <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                    </filter>
+                </defs>
+
+                <!-- Lapisan 1: Aura luar lembut + Sabit cahaya utama -->
+                <g class="arc-main-group" filter="url(#softBloom)">
+                    <circle cx="120" cy="120" r="91" fill="none" stroke="url(#outerAura)" stroke-width="6"
+                        stroke-linecap="round" stroke-dasharray="260 572" stroke-dashoffset="-40" />
+                    <circle cx="120" cy="120" r="88" fill="none" stroke="url(#crescentGlow)" stroke-width="2.6"
+                        stroke-linecap="round" stroke-dasharray="285 553" stroke-dashoffset="-30" />
+                </g>
+
+                <!-- Lapisan 2: Helai lintasan tipis (fiber trails) -->
+                <g class="arc-trails-group" filter="url(#softBloom)">
+                    <circle cx="120" cy="120" r="92.5" fill="none" stroke="url(#trailStrand)" stroke-width="1.3"
+                        stroke-linecap="round" stroke-dasharray="85 581" stroke-dashoffset="-235" />
+                    <circle cx="120" cy="120" r="95" fill="none" stroke="url(#trailStrand)" stroke-width="1"
+                        stroke-linecap="round" stroke-dasharray="55 597" stroke-dashoffset="-250" />
+                </g>
+
+                <!-- Lapisan 3: Garis aksen halus di sisi berlawanan -->
+                <g class="arc-accent-group">
+                    <circle cx="120" cy="120" r="85.5" fill="none" stroke="url(#trailStrand)" stroke-width="0.9"
+                        stroke-linecap="round" stroke-dasharray="48 537" stroke-dashoffset="-210" opacity="0.75" />
+                </g>
+            </svg>
+
+            <!-- Teks LOADING di tengah -->
+            <span class="eclipse-label" id="eclipse-label">LOADING</span>
+        </div>
+    </div>
+
+    <div class="grid-overlay"></div>
+
+    <!-- Tombol Kembali ke Halaman Sebelumnya di Pojok Kiri Atas -->
+    <a href="index.html" class="top-back-btn" id="back-to-prev-btn" aria-label="Kembali ke halaman sebelumnya">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span>KEMBALI</span>
+    </a>
+
+    <!-- Header -->
+    <header class="top-header" id="top-header">
+        <h1 class="main-title">Computational Complexity<span class="dot">.</span></h1>
+        <p class="instruction-hint" id="instruction-hint">Klik logo angka (1 – 4) untuk memperbesar dan
+            melihat penjelasan terkait Computational Complexity</p>
+    </header>
+
+    <!-- Viewport Wave Timeline (Diposisikan Lebih ke Atas) -->
+    <section class="timeline-viewport" id="timeline-viewport">
+        <div class="center-focus-guide"></div>
+
+        <div class="timeline-track" id="timeline-track">
+            <!-- Kurva Gelombang Menghubungkan 4 Logo Angka -->
+            <svg class="wave-svg" viewBox="0 0 1280 360" fill="none">
+                <defs>
+                    <linearGradient id="waveStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#FF6D29" stop-opacity="0.1" />
+                        <stop offset="15%" stop-color="#FF6D29" stop-opacity="0.95" />
+                        <stop offset="50%" stop-color="#FFB26B" stop-opacity="1" />
+                        <stop offset="85%" stop-color="#FF6D29" stop-opacity="0.95" />
+                        <stop offset="100%" stop-color="#FF6D29" stop-opacity="0.1" />
+                    </linearGradient>
+
+                    <filter id="waveGlow" x="-10%" y="-20%" width="120%" height="140%">
+                        <feGaussianBlur stdDeviation="5" result="blur" />
+                        <feMerge>
+                            <feMergeNode in="blur" />
+                            <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                    </filter>
+                </defs>
+
+                <!-- Jalur Gelombang Bayangan -->
+                <path
+                    d="M 40 205 C 105 245, 145 245, 190 245 C 295 245, 385 115, 490 115 C 595 115, 685 245, 790 245 C 895 245, 985 115, 1090 115 C 1150 115, 1195 140, 1240 165"
+                    stroke="rgba(255, 109, 41, 0.24)" stroke-width="9" stroke-linecap="round" />
+
+                <!-- Jalur Gelombang Utama -->
+                <path
+                    d="M 40 205 C 105 245, 145 245, 190 245 C 295 245, 385 115, 490 115 C 595 115, 685 245, 790 245 C 895 245, 985 115, 1090 115 C 1150 115, 1195 140, 1240 165"
+                    stroke="url(#waveStroke)" stroke-width="3.2" stroke-linecap="round" filter="url(#waveGlow)" />
+            </svg>
+
+            <!-- LOGO 1 -->
+            <div class="process-node" data-index="0">
+                <button class="hex-btn" aria-label="Tahap 1">
+                    <span class="hex-glow"></span>
+                    <span class="hex-border"></span>
+                    <span class="hex-shape"></span>
+                    <span class="hex-number">1</span>
+                </button>
+            </div>
+
+            <!-- LOGO 2 -->
+            <div class="process-node" data-index="1">
+                <button class="hex-btn" aria-label="Tahap 2">
+                    <span class="hex-glow"></span>
+                    <span class="hex-border"></span>
+                    <span class="hex-shape"></span>
+                    <span class="hex-number">2</span>
+                </button>
+            </div>
+
+            <!-- LOGO 3 -->
+            <div class="process-node" data-index="2">
+                <button class="hex-btn" aria-label="Tahap 3">
+                    <span class="hex-glow"></span>
+                    <span class="hex-border"></span>
+                    <span class="hex-shape"></span>
+                    <span class="hex-number">3</span>
+                </button>
+            </div>
+
+            <!-- LOGO 4 -->
+            <div class="process-node" data-index="3">
+                <button class="hex-btn" aria-label="Tahap 4">
+                    <span class="hex-glow"></span>
+                    <span class="hex-border"></span>
+                    <span class="hex-shape"></span>
+                    <span class="hex-number">4</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Panel Serangkaian Teks Penjelasan -->
+    <section class="detail-panel-wrapper" id="detail-panel-wrapper">
+        <article class="detail-card" id="detail-card">
+            <div class="detail-top-bar">
+                <span class="detail-step-badge" id="detail-badge">STAGE 01 / 04</span>
+            </div>
+
+            <h2 class="detail-title" id="detail-title">01. Apa itu Computational Complexity?</h2>
+            <div class="detail-body" id="detail-description">
+                <p>
+                    Computational Complexity mengklasifikasikan masalah komputasi berdasarkan sumber daya fisik minimum
+                    terutama waktu eksekusi (time) dan ruang memori (space) yang dibutuhkan untuk menyelesaikannya
+                    seiring bertambahnya ukuran masukan (n).
+                </p>
+            </div>
+        </article>
+    </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const viewport = document.getElementById('timeline-viewport');
+            const track = document.getElementById('timeline-track');
+            const nodes = document.querySelectorAll('.process-node');
+            const detailWrapper = document.getElementById('detail-panel-wrapper');
+            const detailCard = document.getElementById('detail-card');
+            const detailBadge = document.getElementById('detail-badge');
+            const detailTitle = document.getElementById('detail-title');
+            const detailDescription = document.getElementById('detail-description');
+            const instructionHint = document.getElementById('instruction-hint');
+            const backBtn = document.getElementById('back-to-prev-btn');
+            const transitionOverlay = document.getElementById('transition-overlay');
+
+            const TRACK_WIDTH = 1280;
+            const TRACK_HEIGHT = 360;
+            let isTransitioning = false;
+
+            // --- ANIMASI TRANSISI & ECLIPSE LOADER SAAT KEMBALI (SAMA DENGAN INDEX.HTML) ---
+            if (backBtn && transitionOverlay) {
+                backBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (isTransitioning) return;
+                    isTransitioning = true;
+
+                    const targetUrl = backBtn.getAttribute('href');
+
+                    // 1. Trigger efek klik tombol
+                    backBtn.classList.add('clicked');
+
+                    // 2. Konten halaman mengecil & memudar halus
+                    setTimeout(() => {
+                        document.body.classList.add('exiting');
+                    }, 220);
+
+                    // 3. Munculkan layar transisi penuh dengan Eclipse Loader
+                    setTimeout(() => {
+                        transitionOverlay.classList.add('active');
+                    }, 450);
+
+                    // 4. Pindah kembali ke halaman sebelumnya setelah animasi selesai
+                    setTimeout(() => {
+                        window.location.href = targetUrl;
+                    }, 1850);
+                });
+
+                // Reset state jika user memakai tombol Back browser (bfcache)
+                window.addEventListener('pageshow', (e) => {
+                    if (e.persisted) {
+                        isTransitioning = false;
+                        backBtn.classList.remove('clicked');
+                        document.body.classList.remove('exiting');
+                        transitionOverlay.classList.remove('active');
+                    }
+                });
+            }
+
+            // Materi lengkap untuk Logo 1, 2, 3, dan 4
+            const processData = [
+                {
+                    step: 'STAGE 01 / 04',
+                    title: '01. Apa itu Computational Complexity?',
+                    content: `
+                        <p>
+                            Computational Complexity mengklasifikasikan masalah komputasi berdasarkan sumber daya fisik minimum terutama waktu eksekusi (<em>time</em>) dan ruang memori (<em>space</em>) yang dibutuhkan untuk menyelesaikannya seiring bertambahnya ukuran masukan (<span class="math-inline">n</span>).
+                        </p>
+                    `
+                },
+                {
+                    step: 'STAGE 02 / 04',
+                    title: '02. Bagaimana Cara Mengukurnya?',
+                    content: `
+                        <p>
+                            Kompleksitas diukur secara matematis alih-alih menggunakan stopwatch fisik, sehingga hasilnya tidak bergantung pada kecepatan perangkat keras (<em>hardware</em>) maupun bahasa pemrograman yang digunakan.
+                        </p>
+
+                        <h3>1. Model Mesin Abstrak (Abstract Machine Models)</h3>
+                        <p>
+                            Sumber daya dihitung menggunakan model komputasi formal—standar utamanya adalah <strong>Mesin Turing (Turing Machine)</strong>—sebagai fungsi dari panjang string masukan <span class="math-inline">n</span>:
+                        </p>
+                        <ul>
+                            <li><strong>Kompleksitas Waktu (Time Complexity):</strong> Jumlah langkah komputasi elementer (transisi <em>state</em>) yang dieksekusi Mesin Turing sebelum berhenti (<em>halting</em>).</li>
+                            <li><strong>Kompleksitas Ruang (Space Complexity):</strong> Jumlah maksimum sel pita (<em>tape cells</em> / unit memori) berbeda yang dibaca atau ditulis selama proses eksekusi.</li>
+                        </ul>
+
+                        <h3>2. Notasi Asimtotik (Asymptotic Notation)</h3>
+                        <p>
+                            Alih-alih menghitung jumlah operasi secara persis, analisis kompleksitas berfokus pada laju pertumbuhan saat <span class="math-inline">n &rarr; &infin;</span>, dengan mengabaikan faktor konstanta dan suku berorde lebih rendah:
+                        </p>
+                        <ul>
+                            <li><strong>Big-O (<span class="math-inline">O(f(n))</span>):</strong> Batas atas asimtotik (pertumbuhan skenario terburuk / <em>worst-case</em>; misalnya <span class="math-inline">O(n&sup2;)</span> berarti pertumbuhan tidak lebih cepat dari kuadratik).</li>
+                            <li><strong>Big-&Omega; (<span class="math-inline">&Omega;(f(n))</span>):</strong> Batas bawah asimtotik (sumber daya minimum yang pasti harus dikeluarkan oleh algoritma mana pun untuk menyelesaikan masalah tersebut).</li>
+                            <li><strong>Big-&Theta; (<span class="math-inline">&Theta;(f(n))</span>):</strong> Batas ketat asimtotik (batas atas dan batas bawah bertemu pada orde yang sama).</li>
+                        </ul>
+
+                        <h3>3. Batas Keterlacakan (The Tractability Boundary)</h3>
+                        <ul>
+                            <li><strong>Tractable (Efisien):</strong> Masalah yang dapat diselesaikan dalam waktu polinomial, <span class="math-inline">O(n<sup>k</sup>)</span> untuk suatu konstanta <span class="math-inline">k</span> (misalnya <span class="math-inline">O(n)</span>, <span class="math-inline">O(n log n)</span>, <span class="math-inline">O(n&sup3;)</span>).</li>
+                            <li><strong>Intractable (Tidak Efisien):</strong> Masalah yang membutuhkan waktu super-polinomial atau eksponensial, seperti <span class="math-inline">O(2<sup>n</sup>)</span> atau <span class="math-inline">O(n!)</span>, di mana ukuran masukan yang sedang saja sudah tidak layak dihitung secara praktis.</li>
+                        </ul>
+                    `
+                },
+                {
+                    step: 'STAGE 03 / 04',
+                    title: '03. Hubungan dengan Teori Bahasa dan Automata',
+                    content: `
+                        <p>
+                            Teori Bahasa dan Automata (<em>Formal Language and Automata Theory</em>) serta Kompleksitas Komputasi adalah dua pilar utama dalam <strong>Teori Komputasi (Theory of Computation)</strong>, yang saling terhubung melalui tiga konsep mendasar:
+                        </p>
+
+                        <h3>1. Masalah Keputusan (Decision Problems) adalah Bahasa Formal</h3>
+                        <p>
+                            Dalam teori kompleksitas, setiap masalah dengan jawaban ya/tidak dikodekan sebagai bahasa formal <span class="math-inline">L &sube; &Sigma;*</span> yang berisi semua string masukan dengan jawaban "ya". Menyelesaikan masalah komputasi secara formal identik dengan menentukan keanggotaan bahasa (<em>deciding language membership</em>), yaitu apakah <span class="math-inline">w &isin; L</span>.
+                        </p>
+
+                        <h3>2. Komputabilitas vs. Kompleksitas pada Mesin Turing</h3>
+                        <p>
+                            Teori automata membangun hierarki mesin—<em>Finite Automata</em>, <em>Pushdown Automata</em>, <em>Linear Bounded Automata</em>, hingga Mesin Turing. Teori komputabilitas (<em>computability theory</em>) menggunakan Mesin Turing untuk menjawab <em>"Apakah suatu masalah bisa diselesaikan sama sekali?"</em> (memisahkan bahasa yang <em>decidable</em> dari yang <em>undecidable</em> seperti <em>Halting Problem</em>). Kompleksitas komputasi mengambil bahasa-bahasa yang <em>decidable</em> tersebut dan bertanya <em>"Berapa banyak langkah atau sel pita yang dibutuhkan Mesin Turing untuk memutuskannya?"</em>
+                        </p>
+
+                        <h3>3. Batasan Mesin Mendefinisikan Kelas Kompleksitas</h3>
+                        <p>
+                            Membatasi memori atau perilaku percabangan suatu automata secara langsung memetakan kelas-kelas kompleksitas:
+                        </p>
+                        <ul>
+                            <li><strong>DFA / NFA</strong> mengenali bahasa reguler (<em>regular languages</em>) dalam waktu <span class="math-inline">&Theta;(n)</span> dan ruang memori tambahan <span class="math-inline">O(1)</span>.</li>
+                            <li><strong>Linear Bounded Automata (LBA)</strong> mengenali bahasa peka-konteks (<em>context-sensitive languages</em>) dan berkorespondensi dengan kompleksitas ruang linear, <span class="math-inline">NSPACE(n)</span>.</li>
+                            <li><strong>Deterministic vs. Non-Deterministic Turing Machines (DTM vs. NTM)</strong> secara formal mendefinisikan dua kelas paling fundamental: <strong>P</strong> dan <strong>NP</strong>.</li>
+                        </ul>
+                    `
+                },
+                {
+                    step: 'STAGE 04 / 04',
+                    title: '04. Kelas Masalah: P, NP, NP-Hard, dan NP-Complete',
+                    content: `
+                        <p>
+                            Keempat kelas ini mengelompokkan masalah berdasarkan seberapa cepat suatu masalah dapat diselesaikan (<em>solved</em>) dibandingkan dengan seberapa cepat sebuah kandidat solusi dapat diverifikasi (<em>verified</em>).
+                        </p>
+                        <p>
+                            Hubungan himpunan di antara keempatnya bergantung pada pertanyaan terbuka terbesar dalam ilmu komputer: apakah <span class="math-inline">P &ne; NP</span> (diyakini benar oleh mayoritas ilmuwan) atau <span class="math-inline">P = NP</span> (belum terbukti). Jika <span class="math-inline">P &ne; NP</span>, maka <span class="math-inline">P &sub; NP</span> dan <strong>NP-Complete</strong> berada tepat di irisan antara NP dan NP-Hard. Sebaliknya, jika suatu hari terbukti <span class="math-inline">P = NP</span>, maka kelas P, NP, dan NP-Complete akan melebur menjadi satu himpunan yang identik.
+                        </p>
+
+                        <div class="complexity-table-wrap">
+                            <table class="complexity-table">
+                                <thead>
+                                    <tr>
+                                        <th>Kelas</th>
+                                        <th>Definisi Formal</th>
+                                        <th>Intuisi Utama</th>
+                                        <th>Contoh Klasik</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>P</td>
+                                        <td>Masalah keputusan yang dapat diputuskan oleh <em>Deterministic Turing Machine</em> (DTM) dalam waktu polinomial, <span class="math-inline">O(n<sup>k</sup>)</span>.</td>
+                                        <td>Mudah diselesaikan secara efisien dari awal.</td>
+                                        <td>Jalur Terpendek (Dijkstra), Pengurutan (Sorting), Keanggotaan <em>Context-Free Language</em> (algoritma CYK).</td>
+                                    </tr>
+                                    <tr>
+                                        <td>NP</td>
+                                        <td>Masalah keputusan yang dapat diputuskan oleh <em>Non-Deterministic Turing Machine</em> (NTM) dalam waktu polinomial—atau setara dengan dapat diverifikasi oleh DTM dalam waktu polinomial jika diberikan sertifikat solusi.</td>
+                                        <td>Mudah diverifikasi kebenaran jawaban "ya"-nya setelah diberi kandidat solusi. Perhatikan bahwa <span class="math-inline">P &sube; NP</span>.</td>
+                                        <td>Boolean Satisfiability (SAT), Sudoku, Hamiltonian Path, Graph Coloring.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>NP-Hard</td>
+                                        <td>Masalah <span class="math-inline">H</span> sedemikian rupa sehingga setiap masalah <span class="math-inline">L &isin; NP</span> dapat direduksi ke <span class="math-inline">H</span> dalam waktu polinomial (<span class="math-inline">L &le;<sub>p</sub> H</span>).</td>
+                                        <td>Setidaknya sama sulitnya dengan masalah tersulit di NP. Tidak harus berada di dalam NP (bahkan bisa <em>undecidable</em>).</td>
+                                        <td>Halting Problem (<em>undecidable</em>), Traveling Salesperson Problem (versi optimasi).</td>
+                                    </tr>
+                                    <tr>
+                                        <td>NP-Complete</td>
+                                        <td>Masalah yang termasuk ke dalam NP sekaligus NP-Hard (<span class="math-inline">NP &cap; NP-Hard</span>).</td>
+                                        <td>Masalah paling sulit di dalam NP. Menemukan solusi waktu polinomial untuk satu saja masalah ini otomatis membuktikan <span class="math-inline">P = NP</span>.</td>
+                                        <td>3-SAT, Clique, Vertex Cover, Subset Sum, 0/1 Knapsack (versi keputusan).</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="reduction-box">
+                            <h4>Bagaimana Reduksi Menghubungkan Semuanya</h4>
+                            <p style="margin-bottom: 0.5rem;">
+                                Untuk membuktikan bahwa suatu masalah baru <span class="math-inline">X</span> termasuk <strong>NP-Complete</strong>, kita tidak perlu menguji satu per satu seluruh masalah di dalam NP terhadap <span class="math-inline">X</span>:
+                            </p>
+                            <ol style="margin-bottom: 0;">
+                                <li>Buktikan bahwa <span class="math-inline">X &isin; NP</span> dengan menunjukkan adanya algoritma <em>verifier</em> berwaktu polinomial untuk memeriksa kandidat solusi.</li>
+                                <li>Pilih satu masalah NP-Complete yang sudah diketahui <span class="math-inline">Y</span> (misalnya <strong>3-SAT</strong>, yang pertama kali dibuktikan NP-Complete melalui <em>Teorema Cook–Levin</em>) lalu bangun reduksi waktu polinomial <span class="math-inline">Y &le;<sub>p</sub> X</span>. Karena reduksi bersifat transitif, setiap masalah di dalam NP secara otomatis ikut tereduksi ke <span class="math-inline">X</span>.</li>
+                            </ol>
+                        </div>
+                    `
+                }
+            ];
+
+            let activeIndex = null;
+
+            // 1. Tampilan Awal: Seluruh 1-2-3-4 dinaikkan lebih ke atas (41% tinggi viewport)
+            function setOverviewView(instant = false) {
+                activeIndex = null;
+                track.classList.remove('has-selection');
+                viewport.classList.remove('zoomed');
+                detailWrapper.classList.remove('visible');
+                instructionHint.style.opacity = '0.85';
+
+                nodes.forEach(node => node.classList.remove('active'));
+
+                const vw = viewport.offsetWidth;
+                const vh = viewport.offsetHeight;
+
+                const fitScale = Math.min((vw * 0.94) / TRACK_WIDTH, (vh * 0.85) / TRACK_HEIGHT, 1.18);
+                const offsetX = (vw - TRACK_WIDTH * fitScale) / 2;
+                const offsetY = (vh * 0.41) - (TRACK_HEIGHT * fitScale) / 2;
+
+                applyTransform(offsetX, offsetY, fitScale, instant);
+            }
+
+            // 2. Tampilan Zoom-In: Memusatkan logo yang dipencet lebih ke atas & memperbesarnya
+            function zoomToNode(index, instant = false) {
+                activeIndex = index;
+                const targetNode = nodes[index];
+                if (!targetNode) return;
+
+                track.classList.add('has-selection');
+                viewport.classList.add('zoomed');
+                instructionHint.style.opacity = '0';
+
+                nodes.forEach((node, idx) => {
+                    node.classList.toggle('active', idx === index);
+                });
+
+                const vw = viewport.offsetWidth;
+                const vh = viewport.offsetHeight;
+                const zoomScale = vw < 640 ? 1.2 : 1.44;
+
+                const targetScreenX = vw / 2;
+                const targetScreenY = vh * 0.22;
+
+                const nodeX = targetNode.offsetLeft;
+                const nodeY = targetNode.offsetTop;
+
+                const offsetX = targetScreenX - nodeX * zoomScale;
+                const offsetY = targetScreenY - nodeY * zoomScale;
+
+                applyTransform(offsetX, offsetY, zoomScale, instant);
+
+                // Tampilkan & perbarui panel teks penjelasan
+                const data = processData[index];
+                const wasAlreadyVisible = detailWrapper.classList.contains('visible');
+
+                if (wasAlreadyVisible) {
+                    detailCard.classList.add('switching');
+                    setTimeout(() => {
+                        updateDetailContent(data);
+                        detailCard.scrollTop = 0;
+                        detailCard.classList.remove('switching');
+                    }, 180);
+                } else {
+                    updateDetailContent(data);
+                    detailCard.scrollTop = 0;
+                    setTimeout(() => {
+                        detailWrapper.classList.add('visible');
+                    }, 160);
+                }
+            }
+
+            function updateDetailContent(data) {
+                detailBadge.textContent = data.step;
+                detailTitle.textContent = data.title;
+                detailDescription.innerHTML = data.content;
+            }
+
+            function applyTransform(x, y, scale, instant) {
+                if (instant) {
+                    track.style.transition = 'none';
+                    track.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+                    track.getBoundingClientRect();
+                    track.style.transition = '';
+                } else {
+                    track.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+                }
+            }
+
+            // Event klik pada masing-masing logo 1, 2, 3, 4
+            nodes.forEach((node, index) => {
+                const btn = node.querySelector('.hex-btn');
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (activeIndex === index) {
+                        setOverviewView();
+                    } else {
+                        zoomToNode(index);
+                    }
+                });
+            });
+
+            // Klik area kosong pada viewport untuk kembali ke tampilan overview
+            viewport.addEventListener('click', () => {
+                if (activeIndex !== null) {
+                    setOverviewView();
+                }
+            });
+
+            // Shortcut keyboard
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && activeIndex !== null) {
+                    setOverviewView();
+                } else if (e.key === 'ArrowRight' && activeIndex !== null) {
+                    zoomToNode((activeIndex + 1) % nodes.length);
+                } else if (e.key === 'ArrowLeft' && activeIndex !== null) {
+                    zoomToNode((activeIndex - 1 + nodes.length) % nodes.length);
+                }
+            });
+
+            // Inisialisasi tampilan awal
+            setOverviewView(true);
+
+            // Penyesuaian otomatis saat ukuran jendela diubah
+            window.addEventListener('resize', () => {
+                if (activeIndex === null) {
+                    setOverviewView(true);
+                } else {
+                    zoomToNode(activeIndex, true);
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
