@@ -4,24 +4,21 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Computational Complexity</title>
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <title>Pembahasan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
     <style>
         :root {
-            /* Palet Warna Utama */
+            --bg-dark: #0e0b0e;
+            --bg-panel: #161316;
             --accent-orange: #FF6D29;
             --accent-amber: #FFB26B;
-            --accent-espresso: #453027;
-            --bg-charcoal: #161316;
-            --text-silver: #BABABA;
             --text-white: #FFFFFF;
-
-            --border-subtle: rgba(186, 186, 186, 0.16);
+            --text-silver: #C8C4C8;
+            --border-subtle: rgba(255, 109, 41, 0.28);
         }
 
         * {
@@ -30,46 +27,38 @@
             padding: 0;
         }
 
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
-            height: 100vh;
-            background-color: var(--bg-charcoal);
+            background-color: var(--bg-dark);
             background-image:
-                radial-gradient(circle at 18% 20%, rgba(255, 109, 41, 0.18) 0%, transparent 45%),
-                radial-gradient(circle at 82% 80%, rgba(69, 48, 39, 0.42) 0%, transparent 52%),
-                radial-gradient(circle at 50% 50%, #261b18 0%, var(--bg-charcoal) 88%);
+                radial-gradient(circle at 18% 15%, rgba(255, 109, 41, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 82% 52%, rgba(255, 109, 41, 0.11) 0%, transparent 48%),
+                radial-gradient(circle at 25% 88%, rgba(255, 109, 41, 0.13) 0%, transparent 45%);
             color: var(--text-white);
             font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            overflow: hidden;
-            position: relative;
-            animation: pageFadeIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            overflow-x: hidden;
+            min-height: 100vh;
+            transition: opacity 0.45s ease;
         }
 
-        @keyframes pageFadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(12px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* Animasi keluar halus pada konten sebelum layar loading penuh muncul */
-        body.exiting .top-header,
-        body.exiting .timeline-viewport,
-        body.exiting .detail-panel-wrapper,
-        body.exiting .top-back-btn {
+        .page-content-fade {
             opacity: 0;
-            transform: scale(0.97);
-            transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translateY(18px) scale(0.992);
+            transition:
+                opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 1.05s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
         }
 
-        /* --- OVERLAY TRANSISI & ECLIPSE ARC LOADER (SAMA PERSIS DENGAN INDEX.HTML) --- */
+        body.loaded .page-content-fade {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* --- OVERLAY TRANSISI & ECLIPSE ARC LOADER (AKTIF SAAT KEMBALI KE PAGE 1) --- */
         .page-transition-overlay {
             position: fixed;
             inset: 0;
@@ -81,7 +70,7 @@
             justify-content: center;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.6s ease;
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .page-transition-overlay.active {
@@ -96,15 +85,14 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            transform: scale(0.9);
-            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: scale(0.92);
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .page-transition-overlay.active .eclipse-loader {
             transform: scale(1);
         }
 
-        /* Efek bayangan bulan (eclipse) di sisi dalam sabit cahaya */
         .eclipse-inner-shadow {
             position: absolute;
             width: 176px;
@@ -115,7 +103,6 @@
             animation: rotateEclipse 2.6s linear infinite;
         }
 
-        /* Layer SVG untuk sabit cahaya & fiber trails */
         .eclipse-svg {
             position: absolute;
             inset: 0;
@@ -124,25 +111,21 @@
             overflow: visible;
         }
 
-        /* Sabit cahaya utama yang berputar halus */
         .arc-main-group {
             transform-origin: 120px 120px;
             animation: rotateEclipse 2.2s cubic-bezier(0.45, 0.15, 0.55, 0.85) infinite;
         }
 
-        /* Helai garis cahaya tipis sekunder yang berputar sedikit lebih cepat */
         .arc-trails-group {
             transform-origin: 120px 120px;
             animation: rotateEclipse 1.75s linear infinite;
         }
 
-        /* Helai garis halus ketiga untuk efek berlapis */
         .arc-accent-group {
             transform-origin: 120px 120px;
             animation: rotateEclipse 3.1s linear infinite;
         }
 
-        /* Teks LOADING di bagian tengah */
         .eclipse-label {
             position: relative;
             z-index: 3;
@@ -195,7 +178,7 @@
             position: fixed;
             top: 1.8rem;
             left: 2rem;
-            z-index: 20;
+            z-index: 30;
             display: inline-flex;
             align-items: center;
             gap: 0.55rem;
@@ -211,7 +194,20 @@
             letter-spacing: 0.06em;
             backdrop-filter: blur(12px);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            opacity: 0;
+            transform: translateY(-6px);
+            transition:
+                opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                background 0.28s ease,
+                border-color 0.28s ease,
+                color 0.28s ease,
+                box-shadow 0.28s ease;
+        }
+
+        body.loaded .top-back-btn {
+            opacity: 1;
+            transform: translateY(0);
         }
 
         .top-back-btn svg {
@@ -239,7 +235,204 @@
             transform: scale(0.95);
         }
 
-        /* --- HEADER SECTION --- */
+        /* --- GARIS TRANSISI SCROLL DI SISI KANAN --- */
+        .right-flow-rail {
+            position: fixed;
+            right: 2.1rem;
+            top: 50%;
+            transform: translateY(-50%) translateX(8px);
+            z-index: 40;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+            pointer-events: auto;
+            opacity: 0;
+            transition:
+                opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.12s,
+                transform 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.12s;
+        }
+
+        body.loaded .right-flow-rail {
+            opacity: 1;
+            transform: translateY(-50%) translateX(0);
+        }
+
+        .flow-dotted-side {
+            position: absolute;
+            right: -11px;
+            top: 26px;
+            bottom: 30px;
+            width: 1px;
+            border-right: 1.5px dotted rgba(255, 178, 107, 0.35);
+            pointer-events: none;
+        }
+
+        .flow-segment {
+            width: 2px;
+            height: 50px;
+            background: rgba(186, 186, 186, 0.26);
+            border-radius: 2px;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.35s ease;
+        }
+
+        .flow-segment.top-cap {
+            height: 26px;
+            background: linear-gradient(to bottom, transparent, rgba(255, 109, 41, 0.65));
+        }
+
+        .flow-segment.bottom-cap {
+            height: 30px;
+            background: rgba(186, 186, 186, 0.3);
+        }
+
+        .flow-segment-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(to bottom, var(--accent-orange), var(--accent-amber));
+            box-shadow: 0 0 8px rgba(255, 109, 41, 0.75);
+            transition: height 0.15s ease-out;
+        }
+
+        .flow-node-btn {
+            position: relative;
+            width: 24px;
+            height: 24px;
+            margin: 6px 0;
+            border-radius: 50%;
+            background: rgba(22, 19, 22, 0.94);
+            border: 1.5px solid rgba(186, 186, 186, 0.45);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+        }
+
+        .flow-node-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--text-silver);
+            transition: all 0.3s ease;
+        }
+
+        .flow-node-label {
+            position: absolute;
+            right: 34px;
+            white-space: nowrap;
+            padding: 0.28rem 0.7rem;
+            border-radius: 999px;
+            background: rgba(22, 19, 22, 0.9);
+            border: 1px solid rgba(255, 109, 41, 0.38);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            color: var(--text-silver);
+            opacity: 0;
+            transform: translateX(6px);
+            pointer-events: none;
+            backdrop-filter: blur(8px);
+            transition: opacity 0.25s ease, transform 0.25s ease, color 0.25s ease;
+        }
+
+        .flow-node-btn:hover .flow-node-label,
+        .flow-node-btn.active .flow-node-label {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .flow-node-btn:hover {
+            border-color: var(--accent-orange);
+            transform: scale(1.15);
+        }
+
+        .flow-node-btn:hover .flow-node-dot {
+            background: var(--accent-orange);
+        }
+
+        .flow-node-btn.passed {
+            border-color: rgba(255, 109, 41, 0.72);
+        }
+
+        .flow-node-btn.passed .flow-node-dot {
+            background: var(--accent-orange);
+        }
+
+        .flow-node-btn.active {
+            border-color: var(--accent-orange);
+            background: rgba(255, 109, 41, 0.2);
+            box-shadow: 0 0 18px rgba(255, 109, 41, 0.58);
+            transform: scale(1.18);
+        }
+
+        .flow-node-btn.active .flow-node-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--text-white);
+            box-shadow: 0 0 8px var(--accent-orange);
+        }
+
+        .flow-node-btn.active .flow-node-label {
+            color: var(--accent-amber);
+        }
+
+        .flow-end-arrow {
+            margin-top: 5px;
+            color: var(--accent-orange);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0.9;
+            animation: arrowBob 1.8s ease-in-out infinite;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .flow-end-arrow:hover {
+            opacity: 1;
+        }
+
+        .flow-end-arrow.at-bottom {
+            transform: rotate(180deg);
+            animation: none;
+        }
+
+        @keyframes arrowBob {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(4px);
+            }
+        }
+
+        /* --- SECTION 1: WAVE TIMELINE + SIMULATOR LUAR --- */
+        .page-section {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+        }
+
+        .hero-timeline-section {
+            min-height: 100vh;
+            padding-bottom: 5.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
         .top-header {
             position: relative;
             z-index: 5;
@@ -267,11 +460,10 @@
             transition: opacity 0.3s ease;
         }
 
-        /* --- VIEWPORT WAVE TIMELINE --- */
         .timeline-viewport {
             position: relative;
             width: 100%;
-            flex: 1;
+            height: 430px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -279,10 +471,9 @@
             z-index: 2;
         }
 
-        /* Cahaya Fokus Tengah Layar */
         .center-focus-guide {
             position: absolute;
-            top: 23%;
+            top: 30%;
             left: 50%;
             transform: translate(-50%, -50%);
             width: 380px;
@@ -299,7 +490,6 @@
             opacity: 1;
         }
 
-        /* Track yang menampung kurva & 4 logo angka */
         .timeline-track {
             position: absolute;
             top: 0;
@@ -311,7 +501,6 @@
             will-change: transform;
         }
 
-        /* SVG Gelombang Penghubung 4 Node */
         .wave-svg {
             position: absolute;
             inset: 0;
@@ -321,7 +510,6 @@
             overflow: visible;
         }
 
-        /* --- ITEM NODE (4 LOGO ANGKA: 1, 2, 3, 4) --- */
         .process-node {
             position: absolute;
             width: 150px;
@@ -333,7 +521,6 @@
             transition: opacity 0.45s ease, filter 0.45s ease;
         }
 
-        /* Koordinat 4 Node simetris */
         .process-node[data-index="0"] {
             left: 190px;
             top: 245px;
@@ -354,7 +541,6 @@
             top: 115px;
         }
 
-        /* Redupkan node lain saat salah satu logo dipilih (Zoom-In) */
         .timeline-track.has-selection .process-node:not(.active) {
             opacity: 0.25;
             filter: blur(1.5px);
@@ -365,7 +551,6 @@
             filter: blur(0);
         }
 
-        /* --- TOMBOL LOGO HEKSAGONAL ANGKA 1, 2, 3, 4 --- */
         .hex-btn {
             position: relative;
             z-index: 3;
@@ -426,7 +611,6 @@
             background: var(--accent-orange);
         }
 
-        /* Status Aktif Saat Logo Diklik */
         .process-node.active .hex-btn {
             transform: scale(1.12);
         }
@@ -450,10 +634,10 @@
         /* --- PANEL PENJELASAN MATERI --- */
         .detail-panel-wrapper {
             position: fixed;
-            bottom: 1.8rem;
+            bottom: 2.6rem;
             left: 50%;
             transform: translate(-50%, 40px);
-            z-index: 10;
+            z-index: 15;
             width: 100%;
             max-width: 960px;
             padding: 0 1.5rem;
@@ -469,11 +653,11 @@
         }
 
         .detail-card {
-            background: linear-gradient(155deg, rgba(69, 48, 39, 0.82) 0%, rgba(22, 19, 22, 0.97) 100%);
+            background: linear-gradient(155deg, rgba(69, 48, 39, 0.85) 0%, rgba(22, 19, 22, 0.97) 100%);
             border: 1.5px solid rgba(255, 109, 41, 0.48);
             border-radius: 26px;
             padding: 1.85rem 2.3rem;
-            max-height: 54vh;
+            max-height: 48vh;
             overflow-y: auto;
             backdrop-filter: blur(22px);
             box-shadow:
@@ -506,12 +690,6 @@
             transform: translateY(8px) scale(0.98);
         }
 
-        .detail-top-bar {
-            display: flex;
-            align-items: center;
-            margin-bottom: 0.85rem;
-        }
-
         .detail-step-badge {
             display: inline-flex;
             align-items: center;
@@ -525,6 +703,7 @@
             font-weight: 600;
             color: var(--accent-orange);
             letter-spacing: 0.09em;
+            margin-bottom: 0.85rem;
         }
 
         .detail-title {
@@ -575,11 +754,11 @@
             font-size: 0.88em;
             color: var(--accent-amber);
             background: rgba(255, 109, 41, 0.12);
-            padding: 0.1rem 0.38rem;
-            border-radius: 5px;
+            padding: 0.12rem 0.42rem;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 109, 41, 0.22);
         }
 
-        /* Tabel Kelas Kompleksitas (Tahap 4) */
         .complexity-table-wrap {
             width: 100%;
             overflow-x: auto;
@@ -640,6 +819,1104 @@
             margin-bottom: 0.45rem;
         }
 
+        /* =====================================================================
+           SECTION 2: STYLING MATERI CFG/CFL
+           ===================================================================== */
+        .extra-content-section {
+            min-height: 100vh;
+            max-width: 1060px;
+            margin: 0 auto;
+            padding: 5.5rem 5.5rem 5.5rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .section-heading {
+            font-size: clamp(1.85rem, 3.4vw, 2.55rem);
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: var(--text-white);
+            margin-bottom: 0.75rem;
+            line-height: 1.2;
+        }
+
+        .section-heading .dot {
+            color: var(--accent-orange);
+        }
+
+        .section-lead {
+            font-size: 0.98rem;
+            line-height: 1.72;
+            color: var(--text-silver);
+            margin-bottom: 1.5rem;
+            max-width: 780px;
+        }
+
+        .flip-deck-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.85rem;
+            margin-bottom: 1.5rem;
+            padding: 0.75rem 1.1rem;
+            border-radius: 14px;
+            background: rgba(22, 19, 22, 0.72);
+            border: 1px solid rgba(255, 109, 41, 0.25);
+            backdrop-filter: blur(10px);
+        }
+
+        .flip-deck-hint {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--accent-amber);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .flip-deck-actions {
+            display: flex;
+            gap: 0.55rem;
+        }
+
+        .deck-action-btn {
+            padding: 0.42rem 0.9rem;
+            border-radius: 999px;
+            background: rgba(255, 109, 41, 0.14);
+            border: 1px solid rgba(255, 109, 41, 0.4);
+            color: var(--text-white);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .deck-action-btn:hover {
+            background: var(--accent-orange);
+            border-color: var(--accent-orange);
+        }
+
+        .cfg-bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.35rem;
+            align-items: stretch;
+        }
+
+        .span-12 {
+            grid-column: span 12;
+        }
+
+        .span-6 {
+            grid-column: span 6;
+        }
+
+        /* 3D FLIP CARD ARCHITECTURE (BAGIAN 02) */
+        .flip-card {
+            perspective: 1600px;
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            outline: none;
+        }
+
+        .flip-card.flipped {
+            cursor: default;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            flex: 1;
+            min-height: 270px;
+            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+            transform-style: preserve-3d;
+            display: grid;
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-face {
+            grid-area: 1 / 1;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 22px;
+            overflow: hidden;
+        }
+
+        .flip-back {
+            background:
+                radial-gradient(circle at 85% 15%, rgba(255, 109, 41, 0.22) 0%, transparent 55%),
+                linear-gradient(145deg, rgba(69, 48, 39, 0.72) 0%, rgba(19, 16, 19, 0.96) 100%);
+            border: 1.5px solid rgba(255, 109, 41, 0.38);
+            padding: 2rem 1.85rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+        }
+
+        .flip-back::before {
+            content: "";
+            position: absolute;
+            inset: 11px;
+            border-radius: 14px;
+            border: 1px dashed rgba(255, 178, 107, 0.22);
+            pointer-events: none;
+        }
+
+        .flip-card:not(.flipped):hover .flip-back {
+            border-color: var(--accent-orange);
+            box-shadow: 0 24px 52px rgba(0, 0, 0, 0.68), 0 0 30px rgba(255, 109, 41, 0.24);
+            transform: translateY(-4px);
+        }
+
+        .card-back-index {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            color: var(--accent-amber);
+            background: rgba(255, 109, 41, 0.16);
+            border: 1px solid rgba(255, 109, 41, 0.38);
+            padding: 0.3rem 0.85rem;
+            border-radius: 999px;
+            margin-bottom: 1rem;
+        }
+
+        .card-back-keyword {
+            font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            color: var(--text-white);
+            text-transform: uppercase;
+            line-height: 1.1;
+            margin-bottom: 0.55rem;
+            text-shadow: 0 4px 20px rgba(255, 109, 41, 0.28);
+        }
+
+        .card-back-keyword span {
+            color: var(--accent-orange);
+        }
+
+        .card-back-subtitle {
+            font-size: 0.94rem;
+            font-weight: 500;
+            color: var(--text-silver);
+            max-width: 480px;
+            line-height: 1.5;
+            margin-bottom: 1.35rem;
+        }
+
+        .flip-prompt-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.48rem 1.05rem;
+            border-radius: 999px;
+            background: rgba(255, 109, 41, 0.2);
+            border: 1px solid rgba(255, 109, 41, 0.55);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--text-white);
+            transition: background 0.25s ease, transform 0.25s ease;
+        }
+
+        .flip-card:not(.flipped):hover .flip-prompt-pill {
+            background: var(--accent-orange);
+            transform: scale(1.04);
+        }
+
+        .flip-front {
+            transform: rotateY(180deg);
+            background: linear-gradient(155deg, rgba(69, 48, 39, 0.46) 0%, rgba(22, 19, 22, 0.95) 100%);
+            border: 1.5px solid rgba(255, 109, 41, 0.45);
+            padding: 1.75rem;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 46px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .cfg-bento-grid>.flip-card.span-6 .flip-front>div:first-child {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cfg-bento-grid>.flip-card.span-6 .styled-list {
+            flex: 1;
+            justify-content: space-evenly;
+        }
+
+        .cfg-bento-grid>.flip-card.span-6 .formula-block:last-of-type {
+            margin-top: auto;
+            margin-bottom: 0.95rem;
+        }
+
+        .flip-card:not(.flipped) .flip-front {
+            pointer-events: none;
+        }
+
+        .flip-card.flipped .flip-back {
+            pointer-events: none;
+        }
+
+        .card-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .card-header-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            flex-wrap: wrap;
+        }
+
+        .flip-close-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.28rem 0.72rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 109, 41, 0.4);
+            color: var(--accent-amber);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .flip-close-btn:hover {
+            background: var(--accent-orange);
+            border-color: var(--accent-orange);
+            color: var(--text-white);
+        }
+
+        .card-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: var(--accent-amber);
+            background: rgba(255, 109, 41, 0.14);
+            border: 1px solid rgba(255, 109, 41, 0.3);
+            padding: 0.26rem 0.72rem;
+            border-radius: 999px;
+        }
+
+        .bento-title {
+            font-size: 1.24rem;
+            font-weight: 700;
+            color: var(--text-white);
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.01em;
+        }
+
+        .bento-text {
+            font-size: 0.93rem;
+            line-height: 1.68;
+            color: var(--text-silver);
+            margin-bottom: 0.85rem;
+        }
+
+        .tuple-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 0.85rem;
+            margin: 1rem 0 1.25rem;
+        }
+
+        .tuple-item {
+            background: rgba(15, 13, 15, 0.68);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 0.9rem 1rem;
+        }
+
+        .tuple-symbol {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--accent-orange);
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .tuple-desc {
+            font-size: 0.84rem;
+            line-height: 1.55;
+            color: var(--text-silver);
+        }
+
+        .complexity-table tr.highlight-chomsky {
+            background: rgba(255, 109, 41, 0.14);
+        }
+
+        .complexity-table tr.highlight-chomsky td {
+            color: var(--text-white);
+            border-top: 1px solid rgba(255, 109, 41, 0.45);
+            border-bottom: 1px solid rgba(255, 109, 41, 0.45);
+        }
+
+        .complexity-table td.mono-cell {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-amber);
+            font-size: 0.82rem;
+        }
+
+        .styled-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .styled-list li {
+            position: relative;
+            padding-left: 1.25rem;
+            font-size: 0.91rem;
+            line-height: 1.65;
+            color: var(--text-silver);
+        }
+
+        .styled-list li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0.58em;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-orange);
+            box-shadow: 0 0 8px var(--accent-orange);
+        }
+
+        .styled-list li strong {
+            color: var(--text-white);
+        }
+
+        .mini-callout {
+            margin-top: 1rem;
+            padding: 0.85rem 1rem;
+            border-radius: 12px;
+            background: rgba(12, 10, 12, 0.72);
+            border: 1px solid rgba(255, 109, 41, 0.28);
+            font-size: 0.86rem;
+            line-height: 1.6;
+            color: var(--text-silver);
+        }
+
+        .mini-callout strong {
+            color: var(--accent-amber);
+        }
+
+        .pda-layout {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .pda-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .pda-step-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            background: rgba(15, 13, 15, 0.58);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 0.72rem 0.95rem;
+            font-size: 0.88rem;
+            line-height: 1.55;
+            color: var(--text-silver);
+        }
+
+        .pda-step-num {
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(255, 109, 41, 0.2);
+            border: 1px solid var(--accent-orange);
+            color: var(--accent-orange);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 2px;
+        }
+
+        .pda-simulator-box {
+            background: rgba(12, 10, 12, 0.82);
+            border: 1px solid rgba(255, 109, 41, 0.35);
+            border-radius: 18px;
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .sim-header {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--accent-amber);
+            letter-spacing: 0.08em;
+            margin-bottom: 0.6rem;
+        }
+
+        .tape-strip {
+            display: flex;
+            gap: 0.32rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .tape-cell {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-silver);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+        }
+
+        .tape-cell.read {
+            opacity: 0.4;
+        }
+
+        .tape-cell.current {
+            background: rgba(255, 109, 41, 0.25);
+            border-color: var(--accent-orange);
+            color: var(--text-white);
+            transform: scale(1.1);
+        }
+
+        .stack-bucket {
+            width: 118px;
+            min-height: 112px;
+            border-left: 2px solid var(--accent-orange);
+            border-right: 2px solid var(--accent-orange);
+            border-bottom: 2px solid var(--accent-orange);
+            border-radius: 0 0 12px 12px;
+            padding: 0.45rem;
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 0.32rem;
+            background: rgba(255, 109, 41, 0.04);
+            margin-bottom: 0.75rem;
+        }
+
+        .stack-block {
+            width: 100%;
+            padding: 0.28rem 0;
+            border-radius: 6px;
+            background: linear-gradient(90deg, var(--accent-orange), #d95318);
+            color: var(--text-white);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 700;
+            animation: popIn 0.25s ease;
+        }
+
+        .stack-block.base-z0 {
+            background: rgba(186, 186, 186, 0.16);
+            color: var(--text-silver);
+            font-weight: 500;
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .sim-status {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.73rem;
+            color: var(--text-white);
+            min-height: 2.2em;
+            margin-bottom: 0.65rem;
+        }
+
+        .sim-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .sim-btn {
+            padding: 0.4rem 0.85rem;
+            border-radius: 999px;
+            background: rgba(255, 109, 41, 0.18);
+            border: 1px solid rgba(255, 109, 41, 0.5);
+            color: var(--text-white);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sim-btn:hover {
+            background: var(--accent-orange);
+        }
+
+        .formula-block {
+            background: rgba(12, 10, 12, 0.78);
+            border: 1px solid rgba(255, 109, 41, 0.28);
+            border-radius: 12px;
+            padding: 0.85rem 1.05rem;
+            margin: 0.65rem 0 0.85rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.88rem;
+            color: var(--accent-amber);
+            overflow-x: auto;
+        }
+
+        .formula-block .label-mini {
+            display: block;
+            font-size: 0.68rem;
+            color: var(--text-silver);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.3rem;
+        }
+
+        /* WIDGET INTERAKTIF PADA BAGIAN 1, 2 & 3 */
+        .interactive-sandbox-panel {
+            background: rgba(12, 10, 12, 0.86);
+            border: 1px solid rgba(255, 109, 41, 0.34);
+            border-radius: 18px;
+            padding: 1.45rem;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 14px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        .sandbox-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+            margin-bottom: 1rem;
+        }
+
+        .sandbox-tab-btn {
+            padding: 0.55rem 0.95rem;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(186, 186, 186, 0.18);
+            color: var(--text-silver);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .sandbox-tab-btn:hover {
+            border-color: rgba(255, 109, 41, 0.55);
+            color: var(--text-white);
+            background: rgba(255, 109, 41, 0.1);
+        }
+
+        .sandbox-tab-btn.active {
+            background: linear-gradient(135deg, var(--accent-orange) 0%, #e55615 100%);
+            border-color: var(--accent-amber);
+            color: var(--text-white);
+            font-weight: 700;
+            box-shadow: 0 4px 18px rgba(255, 109, 41, 0.42);
+        }
+
+        /* BAR VISUALISASI KOMPLEKSITAS (BAGIAN 01 SIMULATOR) */
+        .complexity-bars-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.72rem;
+            margin: 0.9rem 0 1rem;
+        }
+
+        .complexity-bar-item {
+            background: rgba(7, 6, 8, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 11px;
+            padding: 0.65rem 0.9rem;
+        }
+
+        .complexity-bar-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            margin-bottom: 0.42rem;
+        }
+
+        .complexity-bar-name {
+            color: var(--text-white);
+            font-weight: 700;
+        }
+
+        .complexity-bar-name span {
+            color: var(--text-silver);
+            font-weight: 400;
+            font-size: 0.74rem;
+        }
+
+        .complexity-bar-ops {
+            color: var(--accent-amber);
+            font-weight: 600;
+        }
+
+        .complexity-bar-track {
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            overflow: hidden;
+        }
+
+        .complexity-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .complexity-bar-fill.tractable {
+            background: linear-gradient(90deg, #22c55e, #4ade80);
+            box-shadow: 0 0 10px rgba(74, 222, 128, 0.35);
+        }
+
+        .complexity-bar-fill.warning {
+            background: linear-gradient(90deg, var(--accent-orange), var(--accent-amber));
+            box-shadow: 0 0 10px rgba(255, 109, 41, 0.4);
+        }
+
+        .complexity-bar-fill.intractable {
+            background: linear-gradient(90deg, #dc2626, #f87171);
+            box-shadow: 0 0 12px rgba(248, 113, 113, 0.45);
+        }
+
+        .derivation-stage-box {
+            width: 100%;
+            min-height: 58px;
+            background: rgba(7, 6, 8, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 0.85rem 1.05rem;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .derivation-token {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 28px;
+            height: 32px;
+            padding: 0 0.45rem;
+            border-radius: 7px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+            font-weight: 700;
+            animation: popIn 0.22s ease;
+        }
+
+        .derivation-token.non-terminal {
+            background: rgba(34, 197, 94, 0.24);
+            border: 1px solid rgba(74, 222, 128, 0.58);
+            color: #4ade80;
+            box-shadow: 0 0 12px rgba(34, 197, 94, 0.25);
+        }
+
+        .derivation-token.terminal-a {
+            background: rgba(255, 109, 41, 0.18);
+            border: 1px solid rgba(255, 109, 41, 0.45);
+            color: var(--accent-amber);
+        }
+
+        .derivation-token.terminal-b {
+            background: rgba(255, 178, 107, 0.14);
+            border: 1px solid rgba(255, 178, 107, 0.35);
+            color: var(--text-white);
+        }
+
+        .derivation-token.epsilon-sym {
+            background: rgba(186, 186, 186, 0.12);
+            border: 1px dashed rgba(186, 186, 186, 0.35);
+            color: var(--text-silver);
+        }
+
+        .all-steps-trail {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.88rem;
+            color: var(--text-white);
+        }
+
+        .all-steps-trail .arrow-sep {
+            color: var(--accent-orange);
+            font-weight: 700;
+        }
+
+        .all-steps-trail .step-chip {
+            padding: 0.22rem 0.55rem;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .all-steps-trail .step-chip.final-chip {
+            background: rgba(34, 197, 94, 0.18);
+            border-color: rgba(74, 222, 128, 0.45);
+            color: #4ade80;
+        }
+
+        .derivation-caption {
+            font-size: 0.88rem;
+            color: var(--text-white);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .sandbox-action-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+        }
+
+        .sandbox-ctrl-btn {
+            padding: 0.52rem 0.95rem;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(186, 186, 186, 0.2);
+            color: var(--text-white);
+            font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sandbox-ctrl-btn:hover:not(:disabled) {
+            border-color: var(--accent-orange);
+            background: rgba(255, 109, 41, 0.16);
+        }
+
+        .sandbox-ctrl-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .sandbox-ctrl-btn.active-toggle {
+            border-color: var(--accent-amber);
+            background: rgba(255, 109, 41, 0.22);
+            color: var(--accent-amber);
+        }
+
+        .regex-pattern-pill {
+            display: inline-block;
+            padding: 0.42rem 0.85rem;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 109, 41, 0.3);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-amber);
+            margin-bottom: 0.9rem;
+            word-break: break-all;
+        }
+
+        .regex-input-field {
+            width: 100%;
+            max-width: 380px;
+            display: block;
+            padding: 0.65rem 0.95rem;
+            border-radius: 10px;
+            background: rgba(7, 6, 8, 0.9);
+            border: 1px solid rgba(186, 186, 186, 0.24);
+            color: var(--text-white);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            margin-bottom: 0.95rem;
+            outline: none;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .regex-input-field:focus {
+            border-color: var(--accent-orange);
+            box-shadow: 0 0 0 3px rgba(255, 109, 41, 0.18);
+        }
+
+        .regex-result-row {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+        }
+
+        .match-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.22rem 0.62rem;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .match-badge.is-match {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid rgba(74, 222, 128, 0.48);
+            color: #4ade80;
+        }
+
+        .match-badge.no-match {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(248, 113, 113, 0.48);
+            color: #f87171;
+        }
+
+        .match-example-hint {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-silver);
+        }
+
+        /* =====================================================================
+           SECTION 3: FLOW STEP TIMELINE + SIMULASI REGEX DI LUAR
+           ===================================================================== */
+        .apps-flow-section {
+            min-height: 100vh;
+            width: 100%;
+            padding: 4.5rem 0 5.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .apps-flow-header {
+            max-width: 1060px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 5.5rem 0 2.5rem;
+            flex-shrink: 0;
+        }
+
+        .apps-timeline-viewport {
+            position: relative;
+            width: 100%;
+            height: 430px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        .apps-timeline-viewport.zoomed .center-focus-guide {
+            opacity: 1;
+        }
+
+        .apps-timeline-track {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 1280px;
+            height: 360px;
+            transform-origin: 0 0;
+            transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .apps-node {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.45s ease, filter 0.45s ease;
+        }
+
+        .apps-node[data-app-index="0"] {
+            left: 160px;
+            top: 235px;
+        }
+
+        .apps-node[data-app-index="1"] {
+            left: 400px;
+            top: 120px;
+        }
+
+        .apps-node[data-app-index="2"] {
+            left: 640px;
+            top: 245px;
+        }
+
+        .apps-node[data-app-index="3"] {
+            left: 880px;
+            top: 120px;
+        }
+
+        .apps-node[data-app-index="4"] {
+            left: 1120px;
+            top: 235px;
+        }
+
+        .apps-timeline-track.has-selection .apps-node:not(.active) {
+            opacity: 0.25;
+            filter: blur(1.5px);
+        }
+
+        .apps-timeline-track.has-selection .apps-node:not(.active):hover {
+            opacity: 0.85;
+            filter: blur(0);
+        }
+
+        .apps-node.active .hex-btn {
+            transform: scale(1.12);
+        }
+
+        .apps-node.active .hex-shape {
+            background: linear-gradient(145deg, var(--accent-orange) 0%, #c9480e 100%);
+        }
+
+        .apps-node.active .hex-border {
+            background: var(--text-white);
+        }
+
+        .apps-node.active .hex-glow {
+            opacity: 1;
+        }
+
+        .apps-node.active .hex-number {
+            color: var(--text-white);
+        }
+
+        /* Blok Simulasi Mandiri di Luar Flow Step (Bagian 01 & Bagian 03 - Otomatis sembunyi saat logo dibuka) */
+        .external-simulator-container {
+            max-width: 1060px;
+            width: 100%;
+            margin: 1rem auto 0;
+            padding: 0 5.5rem 0 2.5rem;
+            position: relative;
+            z-index: 3;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        .external-simulator-container.hidden-while-zoomed {
+            opacity: 0;
+            transform: translateY(18px);
+            pointer-events: none;
+        }
+
+        .external-sim-card {
+            background: linear-gradient(155deg, rgba(69, 48, 39, 0.46) 0%, rgba(22, 19, 22, 0.95) 100%);
+            border: 1.5px solid rgba(255, 109, 41, 0.42);
+            border-radius: 22px;
+            padding: 1.75rem;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 46px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .app-pill-footer {
+            margin-top: 1rem;
+            padding-top: 0.8rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+
+        .tech-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--accent-amber);
+            background: rgba(255, 109, 41, 0.12);
+            border: 1px solid rgba(255, 109, 41, 0.28);
+            padding: 0.22rem 0.6rem;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 920px) {
+            .span-6 {
+                grid-column: span 12;
+            }
+
+            .pda-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .right-flow-rail {
+                right: 0.85rem;
+            }
+
+            .flow-node-label {
+                display: none;
+            }
+
+            .extra-content-section,
+            .apps-flow-header,
+            .external-simulator-container {
+                padding-left: 1.35rem;
+                padding-right: 3.2rem;
+            }
+        }
+
         @media (max-width: 640px) {
             .top-back-btn {
                 top: 1rem;
@@ -653,13 +1930,13 @@
             }
 
             .detail-panel-wrapper {
-                bottom: 1.1rem;
-                padding: 0 0.95rem;
+                bottom: 1.4rem;
+                padding: 0 2.6rem 0 0.95rem;
             }
 
             .detail-card {
                 padding: 1.35rem 1.3rem;
-                max-height: 58vh;
+                max-height: 54vh;
                 border-radius: 20px;
             }
 
@@ -685,14 +1962,13 @@
 </head>
 
 <body>
-    <!-- Overlay Animasi Transisi & Eclipse Loader (Sama Persis dengan index.html) -->
+    <!-- Overlay Animasi Transisi & Eclipse Loader (Hanya muncul saat kembali ke Page 1) -->
     <div class="page-transition-overlay" id="transition-overlay">
         <div class="eclipse-loader">
             <div class="eclipse-inner-shadow"></div>
 
             <svg class="eclipse-svg" viewBox="0 0 240 240">
                 <defs>
-                    <!-- Gradien utama sabit cahaya -->
                     <linearGradient id="crescentGlow" x1="20%" y1="0%" x2="80%" y2="100%">
                         <stop offset="0%" stop-color="#FF6D29" stop-opacity="0" />
                         <stop offset="35%" stop-color="#FF6D29" stop-opacity="0.65" />
@@ -701,21 +1977,18 @@
                         <stop offset="100%" stop-color="#FF6D29" stop-opacity="0" />
                     </linearGradient>
 
-                    <!-- Gradien helai lintasan cahaya tipis -->
                     <linearGradient id="trailStrand" x1="0%" y1="100%" x2="100%" y2="0%">
                         <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
                         <stop offset="50%" stop-color="#FF6D29" stop-opacity="0.8" />
                         <stop offset="100%" stop-color="#453027" stop-opacity="0" />
                     </linearGradient>
 
-                    <!-- Gradien aura luar lembut -->
                     <linearGradient id="outerAura" x1="10%" y1="10%" x2="90%" y2="90%">
                         <stop offset="0%" stop-color="#FF6D29" stop-opacity="0" />
                         <stop offset="55%" stop-color="#FF6D29" stop-opacity="0.45" />
                         <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
                     </linearGradient>
 
-                    <!-- Filter pendaran cahaya (Bloom) -->
                     <filter id="softBloom" x="-30%" y="-30%" width="160%" height="160%">
                         <feGaussianBlur stdDeviation="4.5" result="blur" />
                         <feMerge>
@@ -725,7 +1998,6 @@
                     </filter>
                 </defs>
 
-                <!-- Lapisan 1: Aura luar lembut + Sabit cahaya utama -->
                 <g class="arc-main-group" filter="url(#softBloom)">
                     <circle cx="120" cy="120" r="91" fill="none" stroke="url(#outerAura)" stroke-width="6"
                         stroke-linecap="round" stroke-dasharray="260 572" stroke-dashoffset="-40" />
@@ -733,7 +2005,6 @@
                         stroke-linecap="round" stroke-dasharray="285 553" stroke-dashoffset="-30" />
                 </g>
 
-                <!-- Lapisan 2: Helai lintasan tipis (fiber trails) -->
                 <g class="arc-trails-group" filter="url(#softBloom)">
                     <circle cx="120" cy="120" r="92.5" fill="none" stroke="url(#trailStrand)" stroke-width="1.3"
                         stroke-linecap="round" stroke-dasharray="85 581" stroke-dashoffset="-235" />
@@ -741,14 +2012,12 @@
                         stroke-linecap="round" stroke-dasharray="55 597" stroke-dashoffset="-250" />
                 </g>
 
-                <!-- Lapisan 3: Garis aksen halus di sisi berlawanan -->
                 <g class="arc-accent-group">
                     <circle cx="120" cy="120" r="85.5" fill="none" stroke="url(#trailStrand)" stroke-width="0.9"
                         stroke-linecap="round" stroke-dasharray="48 537" stroke-dashoffset="-210" opacity="0.75" />
                 </g>
             </svg>
 
-            <!-- Teks LOADING di tengah -->
             <span class="eclipse-label" id="eclipse-label">LOADING</span>
         </div>
     </div>
@@ -765,97 +2034,819 @@
         <span>KEMBALI</span>
     </a>
 
-    <!-- Header -->
-    <header class="top-header" id="top-header">
-        <h1 class="main-title">Computational Complexity<span class="dot">.</span></h1>
-        <p class="instruction-hint" id="instruction-hint">Klik logo angka (1 – 4) untuk memperbesar dan
-            melihat penjelasan terkait Computational Complexity</p>
-    </header>
+    <!-- GARIS TRANSISI SCROLL DI SISI KANAN -->
+    <nav class="right-flow-rail" aria-label="Navigasi Jalur Materi">
+        <div class="flow-dotted-side"></div>
 
-    <!-- Viewport Wave Timeline (Diposisikan Lebih ke Atas) -->
-    <section class="timeline-viewport" id="timeline-viewport">
-        <div class="center-focus-guide"></div>
+        <div class="flow-segment top-cap"></div>
 
-        <div class="timeline-track" id="timeline-track">
-            <!-- Kurva Gelombang Menghubungkan 4 Logo Angka -->
-            <svg class="wave-svg" viewBox="0 0 1280 360" fill="none">
-                <defs>
-                    <linearGradient id="waveStroke" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="#FF6D29" stop-opacity="0.1" />
-                        <stop offset="15%" stop-color="#FF6D29" stop-opacity="0.95" />
-                        <stop offset="50%" stop-color="#FFB26B" stop-opacity="1" />
-                        <stop offset="85%" stop-color="#FF6D29" stop-opacity="0.95" />
-                        <stop offset="100%" stop-color="#FF6D29" stop-opacity="0.1" />
-                    </linearGradient>
+        <button class="flow-node-btn active" data-target="section-1" aria-label="Bagian 01: Computational Complexity">
+            <span class="flow-node-label">01. COMPUTATIONAL COMPLEXITY</span>
+            <span class="flow-node-dot"></span>
+        </button>
 
-                    <filter id="waveGlow" x="-10%" y="-20%" width="120%" height="140%">
-                        <feGaussianBlur stdDeviation="5" result="blur" />
-                        <feMerge>
-                            <feMergeNode in="blur" />
-                            <feMergeNode in="SourceGraphic" />
-                        </feMerge>
-                    </filter>
-                </defs>
-
-                <!-- Jalur Gelombang Bayangan -->
-                <path
-                    d="M 40 205 C 105 245, 145 245, 190 245 C 295 245, 385 115, 490 115 C 595 115, 685 245, 790 245 C 895 245, 985 115, 1090 115 C 1150 115, 1195 140, 1240 165"
-                    stroke="rgba(255, 109, 41, 0.24)" stroke-width="9" stroke-linecap="round" />
-
-                <!-- Jalur Gelombang Utama -->
-                <path
-                    d="M 40 205 C 105 245, 145 245, 190 245 C 295 245, 385 115, 490 115 C 595 115, 685 245, 790 245 C 895 245, 985 115, 1090 115 C 1150 115, 1195 140, 1240 165"
-                    stroke="url(#waveStroke)" stroke-width="3.2" stroke-linecap="round" filter="url(#waveGlow)" />
-            </svg>
-
-            <!-- LOGO 1 -->
-            <div class="process-node" data-index="0">
-                <button class="hex-btn" aria-label="Tahap 1">
-                    <span class="hex-glow"></span>
-                    <span class="hex-border"></span>
-                    <span class="hex-shape"></span>
-                    <span class="hex-number">1</span>
-                </button>
-            </div>
-
-            <!-- LOGO 2 -->
-            <div class="process-node" data-index="1">
-                <button class="hex-btn" aria-label="Tahap 2">
-                    <span class="hex-glow"></span>
-                    <span class="hex-border"></span>
-                    <span class="hex-shape"></span>
-                    <span class="hex-number">2</span>
-                </button>
-            </div>
-
-            <!-- LOGO 3 -->
-            <div class="process-node" data-index="2">
-                <button class="hex-btn" aria-label="Tahap 3">
-                    <span class="hex-glow"></span>
-                    <span class="hex-border"></span>
-                    <span class="hex-shape"></span>
-                    <span class="hex-number">3</span>
-                </button>
-            </div>
-
-            <!-- LOGO 4 -->
-            <div class="process-node" data-index="3">
-                <button class="hex-btn" aria-label="Tahap 4">
-                    <span class="hex-glow"></span>
-                    <span class="hex-border"></span>
-                    <span class="hex-shape"></span>
-                    <span class="hex-number">4</span>
-                </button>
-            </div>
+        <div class="flow-segment" data-seg="0">
+            <div class="flow-segment-fill"></div>
         </div>
-    </section>
 
-    <!-- Panel Serangkaian Teks Penjelasan -->
+        <button class="flow-node-btn" data-target="section-2" aria-label="Bagian 02: CFG & CFL">
+            <span class="flow-node-label">02. CFG &amp; CFL</span>
+            <span class="flow-node-dot"></span>
+        </button>
+
+        <div class="flow-segment" data-seg="1">
+            <div class="flow-segment-fill"></div>
+        </div>
+
+        <button class="flow-node-btn" data-target="section-3" aria-label="Bagian 03: Pemanfaatan Teori">
+            <span class="flow-node-label">03. PEMANFAATAN TEORI</span>
+            <span class="flow-node-dot"></span>
+        </button>
+
+        <div class="flow-segment bottom-cap"></div>
+        <div class="flow-end-arrow" id="flow-next-arrow" title="Gulir ke bagian berikutnya">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="4 6 20 6 12 19"></polygon>
+            </svg>
+        </div>
+    </nav>
+
+    <div class="page-content-fade">
+        <!-- =========================================================
+             SECTION 1: WAVE TIMELINE INTERAKTIF (1 - 4) + SIMULATOR LUAR
+             ========================================================= -->
+        <section class="page-section hero-timeline-section" id="section-1">
+            <header class="top-header" id="top-header">
+                <h1 class="main-title">Computational Complexity<span class="dot">.</span></h1>
+                <p class="instruction-hint" id="instruction-hint">Klik logo angka (1 – 4) untuk memperbesar dan
+                    melihat penjelasan terkait Computational Complexity</p>
+            </header>
+
+            <div class="timeline-viewport" id="timeline-viewport">
+                <div class="center-focus-guide"></div>
+
+                <div class="timeline-track" id="timeline-track">
+                    <svg class="wave-svg" viewBox="0 0 1280 360" fill="none">
+                        <defs>
+                            <linearGradient id="waveStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#FF6D29" stop-opacity="0.1" />
+                                <stop offset="15%" stop-color="#FF6D29" stop-opacity="0.95" />
+                                <stop offset="50%" stop-color="#FFB26B" stop-opacity="1" />
+                                <stop offset="85%" stop-color="#FF6D29" stop-opacity="0.95" />
+                                <stop offset="100%" stop-color="#FF6D29" stop-opacity="0.1" />
+                            </linearGradient>
+
+                            <filter id="waveGlow" x="-10%" y="-20%" width="120%" height="140%">
+                                <feGaussianBlur stdDeviation="5" result="blur" />
+                                <feMerge>
+                                    <feMergeNode in="blur" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                        </defs>
+
+                        <path
+                            d="M 40 205 C 105 245, 145 245, 190 245 C 295 245, 385 115, 490 115 C 595 115, 685 245, 790 245 C 895 245, 985 115, 1090 115 C 1150 115, 1195 140, 1240 165"
+                            stroke="rgba(255, 109, 41, 0.24)" stroke-width="9" stroke-linecap="round" />
+
+                        <path
+                            d="M 40 205 C 105 245, 145 245, 190 245 C 295 245, 385 115, 490 115 C 595 115, 685 245, 790 245 C 895 245, 985 115, 1090 115 C 1150 115, 1195 140, 1240 165"
+                            stroke="url(#waveStroke)" stroke-width="3.2" stroke-linecap="round"
+                            filter="url(#waveGlow)" />
+                    </svg>
+
+                    <!-- LOGO 1 -->
+                    <div class="process-node" data-index="0">
+                        <button class="hex-btn" aria-label="Tahap 1">
+                            <span class="hex-glow"></span>
+                            <span class="hex-border"></span>
+                            <span class="hex-shape"></span>
+                            <span class="hex-number">1</span>
+                        </button>
+                    </div>
+
+                    <!-- LOGO 2 -->
+                    <div class="process-node" data-index="1">
+                        <button class="hex-btn" aria-label="Tahap 2">
+                            <span class="hex-glow"></span>
+                            <span class="hex-border"></span>
+                            <span class="hex-shape"></span>
+                            <span class="hex-number">2</span>
+                        </button>
+                    </div>
+
+                    <!-- LOGO 3 -->
+                    <div class="process-node" data-index="2">
+                        <button class="hex-btn" aria-label="Tahap 3">
+                            <span class="hex-glow"></span>
+                            <span class="hex-border"></span>
+                            <span class="hex-shape"></span>
+                            <span class="hex-number">3</span>
+                        </button>
+                    </div>
+
+                    <!-- LOGO 4 -->
+                    <div class="process-node" data-index="3">
+                        <button class="hex-btn" aria-label="Tahap 4">
+                            <span class="hex-glow"></span>
+                            <span class="hex-border"></span>
+                            <span class="hex-shape"></span>
+                            <span class="hex-number">4</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIMULATOR BAGIAN 01 DI LUAR FLOW STEP (OTOMATIS SEMBUNYI SAAT LOGO DIBUKA) -->
+            <div class="external-simulator-container" id="sec1-simulator-container">
+                <div class="external-sim-card">
+                    <div class="card-header-row">
+                        <span class="card-badge">INTERACTIVE SANDBOX // ASYMPTOTIC GROWTH &amp; TRACTABILITY</span>
+                        <span class="card-badge">COMPLEXITY STEP COMPARATOR</span>
+                    </div>
+                    <h3 class="bento-title">Simulasi Laju Pertumbuhan Waktu Eksekusi (Big-O &amp; Batas Tractable)
+                    </h3>
+                    <p class="bento-text">
+                        Pilih ukuran masukan (<span class="math-inline">n</span>) di bawah ini untuk membandingkan
+                        secara langsung lonjakan jumlah langkah komputasi antara kelas <strong>Tractable (P /
+                            Polinomial)</strong> dan <strong>Intractable (Eksponensial)</strong>.
+                    </p>
+
+                    <div class="interactive-sandbox-panel" id="complexity-simulator-sandbox">
+                        <div class="sandbox-tabs" id="complexity-n-tabs">
+                            <button type="button" class="sandbox-tab-btn" data-n="8">n = 8</button>
+                            <button type="button" class="sandbox-tab-btn active" data-n="16">n = 16</button>
+                            <button type="button" class="sandbox-tab-btn" data-n="32">n = 32</button>
+                            <button type="button" class="sandbox-tab-btn" data-n="64">n = 64</button>
+                            <button type="button" class="sandbox-tab-btn" data-n="128">n = 128</button>
+                        </div>
+
+                        <div class="complexity-bars-list" id="complexity-bars-list"></div>
+
+                        <div class="regex-result-row">
+                            <span class="match-badge is-match" id="complexity-status-badge">TRACTABLE GAP</span>
+                            <span class="match-example-hint" id="complexity-summary-hint">Pada n = 16, O(n²) hanya butuh
+                                256 langkah sedangkan O(2ⁿ) butuh 65.536 langkah.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECTION 2: CONTEXT-FREE GRAMMAR & CFL (INTERACTIVE FLIP CARDS)
+             ========================================================= -->
+        <section class="page-section extra-content-section" id="section-2">
+            <h2 class="section-heading">Context-Free Grammar (CFG) &amp; Context-Free Language (CFL)<span
+                    class="dot">.</span></h2>
+            <p class="section-lead">
+                Fondasi tata bahasa bebas konteks yang memungkinkan pemodelan struktur rekursif dan bersarang
+                pada bahasa pemrograman maupun bahasa alami melalui mesin pengenal <strong>Pushdown Automata
+                    (PDA)</strong>.
+            </p>
+
+            <!-- Toolbar Kontrol Flip Deck -->
+            <div class="flip-deck-toolbar">
+                <span class="flip-deck-hint">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="17 1 21 5 17 9"></polyline>
+                        <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                        <polyline points="7 23 3 19 7 15"></polyline>
+                        <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                    </svg>
+                    <span>Pilih &amp; klik salah satu kartu di bawah untuk membalik dan membuka materinya</span>
+                </span>
+                <div class="flip-deck-actions">
+                    <button type="button" class="deck-action-btn" id="flip-all-open-btn">Buka Semua Kartu</button>
+                    <button type="button" class="deck-action-btn" id="flip-all-close-btn">Tutup Semua</button>
+                </div>
+            </div>
+
+            <div class="cfg-bento-grid">
+                <!-- KARTU 1: WHAT -->
+                <div class="flip-card span-12" role="button" tabindex="0"
+                    aria-label="Kartu WHAT: Definisi CFG, CFL dan Relasi Klasifikasi Chomsky">
+                    <div class="flip-card-inner">
+                        <div class="flip-face flip-back">
+                            <span class="card-back-index">CARD 01 // KONSEP DASAR</span>
+                            <div class="card-back-keyword">WHAT<span>.</span></div>
+                            <p class="card-back-subtitle">Definisi Formal CFG, CFL &amp; Relasinya dengan Klasifikasi
+                                Hierarki Chomsky</p>
+                            <span class="flip-prompt-pill">Klik kartu untuk membalik ↻</span>
+                        </div>
+
+                        <div class="flip-face flip-front">
+                            <div>
+                                <div class="card-header-row">
+                                    <span class="card-badge">WHAT // DEFINISI FORMAL &amp; RELASI HIERARKI
+                                        CHOMSKY</span>
+                                    <div class="card-header-right">
+                                        <span class="math-inline">G = (V, &Sigma;, R, S)</span>
+                                        <button type="button" class="flip-close-btn" aria-label="Balik kartu kembali">↻
+                                            Tutup</button>
+                                    </div>
+                                </div>
+                                <h3 class="bento-title">What — Definisi CFG, CFL &amp; Relasi dengan Klasifikasi Chomsky
+                                </h3>
+                                <p class="bento-text">
+                                    <strong>Context-Free Grammar (CFG)</strong> adalah tata bahasa formal yang
+                                    didefinisikan oleh 4 komponen tuple
+                                    <span class="math-inline">G = (V, &Sigma;, R, S)</span>, sedangkan
+                                    <strong>Context-Free Language (CFL)</strong> adalah himpunan seluruh string terminal
+                                    yang dapat diturunkan
+                                    (<em>di-generate</em>) dari simbol awal <span class="math-inline">S</span>
+                                    menggunakan aturan produksi dalam CFG tersebut.
+                                </p>
+
+                                <div class="tuple-grid">
+                                    <div class="tuple-item">
+                                        <span class="tuple-symbol">V</span>
+                                        <p class="tuple-desc">Himpunan simbol <strong>non-terminal</strong> (variabel
+                                            sintaksis).</p>
+                                    </div>
+                                    <div class="tuple-item">
+                                        <span class="tuple-symbol">&Sigma;</span>
+                                        <p class="tuple-desc">Himpunan simbol <strong>terminal</strong> (alfabet input),
+                                            dengan syarat <span class="math-inline">V &cap; &Sigma; = &empty;</span>.
+                                        </p>
+                                    </div>
+                                    <div class="tuple-item">
+                                        <span class="tuple-symbol">R</span>
+                                        <p class="tuple-desc">Aturan produksi berbentuk <span class="math-inline">A
+                                                &rarr; &alpha;</span>, dengan <span class="math-inline">A &isin;
+                                                V</span> tunggal dan <span class="math-inline">&alpha; &isin; (V &cup;
+                                                &Sigma;)*</span>.</p>
+                                    </div>
+                                    <div class="tuple-item">
+                                        <span class="tuple-symbol">S</span>
+                                        <p class="tuple-desc"><strong>Simbol awal</strong> (<em>start symbol</em>), di
+                                            mana <span class="math-inline">S &isin; V</span>.</p>
+                                    </div>
+                                </div>
+
+                                <p class="bento-text">
+                                    <strong>Relasi dengan Klasifikasi Chomsky:</strong> CFG menempati <strong>Tipe 2
+                                        dalam Hierarki Chomsky</strong>—berada tepat di atas <em>Regular Grammar</em>
+                                    (Tipe 3) dan di bawah <em>Context-Sensitive Grammar</em> (Tipe 1). Setiap bahasa
+                                    reguler pasti merupakan CFL, namun tidak semua CFL adalah bahasa reguler. Disebut
+                                    <em>context-free</em> (bebas konteks) karena aturan penggantian variabel <span
+                                        class="math-inline">A &rarr; &alpha;</span> dapat diterapkan kapan saja tanpa
+                                    bergantung pada simbol yang berada di sebelah kiri maupun kanan <span
+                                        class="math-inline">A</span>.
+                                </p>
+
+                                <div class="complexity-table-wrap" style="margin-bottom: 0;">
+                                    <table class="complexity-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Tipe Chomsky</th>
+                                                <th>Nama Bahasa</th>
+                                                <th>Bentuk Aturan Produksi</th>
+                                                <th>Mesin Pengenal</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Tipe 0</td>
+                                                <td>Recursively Enumerable</td>
+                                                <td class="mono-cell">&alpha; &rarr; &beta;</td>
+                                                <td>Turing Machine</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Tipe 1</td>
+                                                <td>Context-Sensitive</td>
+                                                <td class="mono-cell">&alpha;A&beta; &rarr; &alpha;&gamma;&beta;</td>
+                                                <td>Linear Bounded Automata (LBA)</td>
+                                            </tr>
+                                            <tr class="highlight-chomsky">
+                                                <td>Tipe 2 ★</td>
+                                                <td><strong>Context-Free (CFL)</strong></td>
+                                                <td class="mono-cell">A &rarr; &alpha;</td>
+                                                <td><strong>Pushdown Automata (PDA)</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Tipe 3</td>
+                                                <td>Regular</td>
+                                                <td class="mono-cell">A &rarr; aB atau A &rarr; a</td>
+                                                <td>Finite Automata (DFA/NFA)</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KARTU 2: WHY -->
+                <div class="flip-card span-6" role="button" tabindex="0"
+                    aria-label="Kartu WHY: Mengapa CFG dan CFL Diperlukan">
+                    <div class="flip-card-inner">
+                        <div class="flip-face flip-back">
+                            <span class="card-back-index">CARD 02 // URGENSI</span>
+                            <div class="card-back-keyword">WHY<span>.</span></div>
+                            <p class="card-back-subtitle">Mengapa CFG &amp; CFL Diperlukan dalam Bahasa Formal?</p>
+                            <span class="flip-prompt-pill">Klik kartu untuk membalik ↻</span>
+                        </div>
+
+                        <div class="flip-face flip-front">
+                            <div>
+                                <div class="card-header-row">
+                                    <span class="card-badge">WHY // ALASAN &amp; URGENSI</span>
+                                    <div class="card-header-right">
+                                        <span class="math-inline">DFA/NFA &ne; Cukup</span>
+                                        <button type="button" class="flip-close-btn" aria-label="Balik kartu kembali">↻
+                                            Tutup</button>
+                                    </div>
+                                </div>
+                                <h3 class="bento-title">Why — Mengapa CFG &amp; CFL Diperlukan?</h3>
+                                <p class="bento-text" style="margin-bottom: 0.75rem;">
+                                    Tata bahasa reguler (Tipe 3) terlalu sederhana untuk menggambarkan aturan sintaksis
+                                    bahasa pemrograman maupun bahasa manusia karena dua alasan mendasar:
+                                </p>
+                                <ul class="styled-list">
+                                    <li>
+                                        <strong>1. Keterbatasan Memori Finite Automata:</strong> Mesin berhingga
+                                        (DFA/NFA) dan <em>Regular Expression</em> hanya memiliki jumlah <em>state</em>
+                                        tetap tanpa memori tambahan, sehingga tidak mampu menghitung atau mencocokkan
+                                        pasangan simbol bersarang (<em>nested</em>) dengan kedalaman tak
+                                        terbatas—seperti tanda kurung <span class="math-inline">((()))</span> atau
+                                        jumlah <span class="math-inline">a</span> yang harus sama persis dengan <span
+                                            class="math-inline">b</span> pada bahasa <span class="math-inline">L =
+                                            {a<sup>n</sup>b<sup>n</sup>}</span>.
+                                    </li>
+                                    <li>
+                                        <strong>2. Kebutuhan Struktur Rekursif &amp; Hierarkis:</strong> Sintaksis
+                                        bahasa pemrograman dan tata bahasa alami bersifat rekursif (misalnya blok <span
+                                            class="math-inline">if-else</span> di dalam <span
+                                            class="math-inline">if-else</span>, fungsi di dalam fungsi, atau ekspresi
+                                        matematika bertingkat). CFG mampu menangkap hierarki tersebut secara presisi
+                                        melalui pohon sintaks (<em>parse tree</em>).
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="mini-callout">
+                                <strong>Inti Permasalahan:</strong> Tanpa CFG, compiler tidak bisa memvalidasi apakah
+                                kurung kurawal <span class="math-inline">{ ... }</span> atau blok kode sudah ditutup
+                                dengan pasangan yang tepat.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KARTU 3: HOW -->
+                <div class="flip-card span-6" role="button" tabindex="0"
+                    aria-label="Kartu HOW: Cara Kerja Penurunan atau Derivasi">
+                    <div class="flip-card-inner">
+                        <div class="flip-face flip-back">
+                            <span class="card-back-index">CARD 03 // MEKANISME</span>
+                            <div class="card-back-keyword">HOW<span>.</span></div>
+                            <p class="card-back-subtitle">Cara Kerja Penurunan (Derivasi) &amp; Pembentukan Parse Tree
+                            </p>
+                            <span class="flip-prompt-pill">Klik kartu untuk membalik ↻</span>
+                        </div>
+
+                        <div class="flip-face flip-front">
+                            <div>
+                                <div class="card-header-row">
+                                    <span class="card-badge">HOW // MEKANISME DERIVASI</span>
+                                    <div class="card-header-right">
+                                        <span class="math-inline">S &rArr;* w &isin; &Sigma;*</span>
+                                        <button type="button" class="flip-close-btn" aria-label="Balik kartu kembali">↻
+                                            Tutup</button>
+                                    </div>
+                                </div>
+                                <h3 class="bento-title">How — Cara Kerja Penurunan (Derivasi)</h3>
+                                <p class="bento-text" style="margin-bottom: 0.75rem;">
+                                    Sebuah string <span class="math-inline">w</span> dibuktikan termasuk anggota CFL
+                                    dengan memulai dari simbol awal <span class="math-inline">S</span>, lalu mengganti
+                                    simbol non-terminal menggunakan aturan produksi <span class="math-inline">R</span>
+                                    secara berulang hingga tersisa simbol terminal saja:
+                                </p>
+                                <ul class="styled-list">
+                                    <li>
+                                        <strong>1. Leftmost Derivation (Penurunan Paling Kiri):</strong> Pada setiap
+                                        langkah derivasi, variabel non-terminal yang posisinya <strong>paling
+                                            kiri</strong> selalu dijabarkan terlebih dahulu sebelum variabel di sebelah
+                                        kanannya.
+                                    </li>
+                                    <li>
+                                        <strong>2. Rightmost Derivation (Penurunan Paling Kanan):</strong> Kebalikannya,
+                                        variabel non-terminal yang posisinya <strong>paling kanan</strong> selalu
+                                        diganti terlebih dahulu pada tiap langkah.
+                                    </li>
+                                    <li>
+                                        <strong>3. Parse Tree (Pohon Penurunan Sintaks):</strong> Representasi visual
+                                        dua dimensi dari proses derivasi—di mana <strong>akar (root)</strong> adalah
+                                        simbol awal <span class="math-inline">S</span>, <strong>simpul cabang</strong>
+                                        adalah simbol non-terminal, dan pembacaan seluruh <strong>daun (leaves)</strong>
+                                        dari kiri ke kanan menghasilkan string akhir.
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="mini-callout">
+                                <strong>Alur Singkat:</strong> Mulai dari <span class="math-inline">S</span> &rarr;
+                                Substitusi non-terminal dengan aturan <span class="math-inline">A &rarr; &alpha;</span>
+                                &rarr; Ulangi hingga seluruh simbol menjadi terminal (<span
+                                    class="math-inline">&Sigma;</span>).
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KARTU 4: SIMULATOR DERIVASI INTERAKTIF -->
+                <div class="flip-card span-12" role="button" tabindex="0"
+                    aria-label="Kartu SIMULATOR: Simulasi Langkah demi Langkah Penurunan CFG">
+                    <div class="flip-card-inner">
+                        <div class="flip-face flip-back">
+                            <span class="card-back-index">CARD 04 // INTERACTIVE DERIVATION</span>
+                            <div class="card-back-keyword">SIMULATOR<span>.</span></div>
+                            <p class="card-back-subtitle">Simulasi Langkah demi Langkah Penurunan String <span
+                                    class="math-inline">a<sup>n</sup>b<sup>n</sup></span> dari Simbol Awal <span
+                                    class="math-inline">S</span></p>
+                            <span class="flip-prompt-pill">Klik kartu untuk membuka simulator ↻</span>
+                        </div>
+
+                        <div class="flip-face flip-front">
+                            <div>
+                                <div class="card-header-row">
+                                    <span class="card-badge">INTERACTIVE DERIVATION // SIMULATOR PENURUNAN CFG</span>
+                                    <div class="card-header-right">
+                                        <span class="math-inline">S &rarr; aSb | &epsilon;</span>
+                                        <button type="button" class="flip-close-btn" aria-label="Balik kartu kembali">↻
+                                            Tutup</button>
+                                    </div>
+                                </div>
+                                <h3 class="bento-title">Simulasi Langkah demi Langkah Penurunan String <span
+                                        class="math-inline">a<sup>n</sup>b<sup>n</sup></span></h3>
+                                <p class="bento-text">
+                                    Pilih nilai <span class="math-inline">n</span> di bawah ini, lalu tekan
+                                    <strong>Next</strong> untuk melihat bagaimana aturan produksi <span
+                                        class="math-inline">S &rarr; aSb | &epsilon;</span> menurunkan string secara
+                                    bertahap dari simbol awal <span class="math-inline">S</span>.
+                                </p>
+
+                                <div class="interactive-sandbox-panel" id="cfg-derivation-sandbox">
+                                    <div class="sandbox-tabs" id="cfg-n-tabs">
+                                        <button type="button" class="sandbox-tab-btn" data-n="0">n = 0</button>
+                                        <button type="button" class="sandbox-tab-btn" data-n="1">n = 1</button>
+                                        <button type="button" class="sandbox-tab-btn active" data-n="2">n = 2</button>
+                                        <button type="button" class="sandbox-tab-btn" data-n="3">n = 3</button>
+                                        <button type="button" class="sandbox-tab-btn" data-n="4">n = 4</button>
+                                    </div>
+
+                                    <div class="derivation-stage-box" id="cfg-stage-box" aria-live="polite">
+                                        <span class="derivation-token non-terminal">S</span>
+                                    </div>
+
+                                    <p class="derivation-caption" id="cfg-step-caption">Start from the start symbol S.
+                                    </p>
+
+                                    <div class="sandbox-action-row">
+                                        <button type="button" class="sandbox-ctrl-btn" id="cfg-prev-btn"
+                                            disabled>Previous</button>
+                                        <button type="button" class="sandbox-ctrl-btn" id="cfg-next-btn">Next</button>
+                                        <button type="button" class="sandbox-ctrl-btn" id="cfg-all-btn">Show all
+                                            steps</button>
+                                        <button type="button" class="sandbox-ctrl-btn" id="cfg-reset-btn">Reset</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KARTU 5: MESIN LOGIKA (PDA) -->
+                <div class="flip-card span-12" role="button" tabindex="0"
+                    aria-label="Kartu MESIN LOGIKA: Pushdown Automata What dan How">
+                    <div class="flip-card-inner">
+                        <div class="flip-face flip-back">
+                            <span class="card-back-index">CARD 05 // MESIN LOGIKA</span>
+                            <div class="card-back-keyword">PUSHDOWN AUTOMATA<span>.</span></div>
+                            <p class="card-back-subtitle">What &amp; How Mesin Logika PDA beserta Simulasi Stack LIFO
+                                Interaktif</p>
+                            <span class="flip-prompt-pill">Klik kartu untuk membalik ↻</span>
+                        </div>
+
+                        <div class="flip-face flip-front">
+                            <div>
+                                <div class="card-header-row">
+                                    <span class="card-badge">MESIN LOGIKA // PUSHDOWN AUTOMATA (WHAT &amp; HOW)</span>
+                                    <div class="card-header-right">
+                                        <span class="math-inline">NFA + Stack LIFO (&infin;)</span>
+                                        <button type="button" class="flip-close-btn" aria-label="Balik kartu kembali">↻
+                                            Tutup</button>
+                                    </div>
+                                </div>
+                                <h3 class="bento-title">Mesin Logika — Pushdown Automata (PDA)</h3>
+                                <p class="bento-text">
+                                    <strong>What (Definisi PDA):</strong> Pushdown Automata (PDA) adalah mesin automata
+                                    pengenal untuk bahasa bebas konteks (CFL). Secara konseptual, PDA merupakan NFA yang
+                                    dilengkapi dengan satu memori tambahan berupa <strong>Stack (tumpukan LIFO — Last
+                                        In, First Out)</strong> berkapasitas tak terbatas.
+                                </p>
+
+                                <div class="pda-layout">
+                                    <div class="pda-steps">
+                                        <div class="pda-step-item">
+                                            <span class="pda-step-num">1</span>
+                                            <div><strong>How — Baca Input:</strong> Mesin membaca simbol input satu per
+                                                satu secara berurutan dari pita input.</div>
+                                        </div>
+                                        <div class="pda-step-item">
+                                            <span class="pda-step-num">2</span>
+                                            <div><strong>How — Evaluasi Kondisi:</strong> Pada tiap transisi, mesin
+                                                melihat <strong>state saat ini</strong>, <strong>simbol input</strong>
+                                                yang dibaca, dan <strong>simbol puncak Stack</strong> (<em>top of
+                                                    stack</em>).</div>
+                                        </div>
+                                        <div class="pda-step-item">
+                                            <span class="pda-step-num">3</span>
+                                            <div><strong>How — Manipulasi Stack:</strong> Mesin berpindah <em>state</em>
+                                                sambil menjalankan operasi <span class="math-inline">PUSH</span>
+                                                (menambah simbol ke puncak), <span class="math-inline">POP</span>
+                                                (menghapus simbol puncak), atau <span class="math-inline">NO-OP</span>.
+                                            </div>
+                                        </div>
+                                        <div class="pda-step-item">
+                                            <span class="pda-step-num">4</span>
+                                            <div><strong>How — Keputusan Akhir:</strong> String <strong>diterima
+                                                    (accepted)</strong> jika seluruh input habis dibaca dan mesin
+                                                berakhir di <em>final state</em> atau kondisi Stack kembali kosong.
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Mini Simulator Interaktif Stack LIFO untuk string "aaabbb" -->
+                                    <div class="pda-simulator-box"
+                                        aria-label="Simulasi Interaktif PDA untuk string aaabbb">
+                                        <span class="sim-header">SIMULASI STACK PDA: "aaabbb"</span>
+                                        <div class="tape-strip" id="pda-tape">
+                                            <div class="tape-cell current">a</div>
+                                            <div class="tape-cell">a</div>
+                                            <div class="tape-cell">a</div>
+                                            <div class="tape-cell">b</div>
+                                            <div class="tape-cell">b</div>
+                                            <div class="tape-cell">b</div>
+                                        </div>
+                                        <div class="stack-bucket" id="pda-stack">
+                                            <div class="stack-block base-z0">Z₀ (Dasar)</div>
+                                        </div>
+                                        <div class="sim-status" id="pda-status">Klik "Langkah Berikutnya" untuk mulai
+                                            membaca pita input.</div>
+                                        <div class="sim-controls">
+                                            <button type="button" class="sim-btn" id="pda-next-btn">Langkah Berikutnya
+                                                &rarr;</button>
+                                            <button type="button" class="sim-btn" id="pda-reset-btn">Reset</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KARTU 6: EXAMPLE 01 -->
+                <div class="flip-card span-6" role="button" tabindex="0"
+                    aria-label="Kartu EXAMPLE 01: Bahasa Simetris a pangkat n b pangkat n">
+                    <div class="flip-card-inner">
+                        <div class="flip-face flip-back">
+                            <span class="card-back-index">CARD 06 // STUDI KASUS</span>
+                            <div class="card-back-keyword">EXAMPLE 01<span>.</span></div>
+                            <p class="card-back-subtitle">Bahasa Simetris <span class="math-inline">L =
+                                    {a<sup>n</sup>b<sup>n</sup> | n &ge; 1}</span> &amp; Logika Stack PDA</p>
+                            <span class="flip-prompt-pill">Klik kartu untuk membalik ↻</span>
+                        </div>
+
+                        <div class="flip-face flip-front">
+                            <div>
+                                <div class="card-header-row">
+                                    <span class="card-badge">EXAMPLE 01 // BAHASA SIMETRIS</span>
+                                    <div class="card-header-right">
+                                        <span class="math-inline">L = {aⁿbⁿ | n &ge; 1}</span>
+                                        <button type="button" class="flip-close-btn" aria-label="Balik kartu kembali">↻
+                                            Tutup</button>
+                                    </div>
+                                </div>
+                                <h3 class="bento-title">Contoh 1: Bahasa L = {a<sup>n</sup>b<sup>n</sup> | n &ge; 1}
+                                </h3>
+                                <p class="bento-text">
+                                    Bahasa ini menuntut jumlah huruf <span class="math-inline">a</span> di depan selalu
+                                    sama persis dengan jumlah huruf <span class="math-inline">b</span> di belakang.
+                                </p>
+                                <div class="formula-block">
+                                    <span class="label-mini">Aturan Produksi CFG</span>
+                                    S &rarr; aSb | ab
+                                </div>
+                                <div class="formula-block">
+                                    <span class="label-mini">Contoh Derivasi String "aaabbb"</span>
+                                    S &rArr; aSb &rArr; aaSbb &rArr; aaabbb
+                                </div>
+                            </div>
+                            <p class="bento-text" style="margin-bottom: 0; font-size: 0.87rem;">
+                                <strong>Logika Mesin PDA:</strong> Setiap membaca <span class="math-inline">a</span>,
+                                lakukan <span class="math-inline">PUSH(a)</span> ke dalam stack. Saat mulai membaca
+                                <span class="math-inline">b</span>, lakukan <span class="math-inline">POP(a)</span>
+                                untuk setiap <span class="math-inline">b</span> yang terbaca. Jika di akhir input stack
+                                kembali kosong tepat saat string habis, input diterima.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KARTU 7: EXAMPLE 02 -->
+                <div class="flip-card span-6" role="button" tabindex="0"
+                    aria-label="Kartu EXAMPLE 02: Ekspresi Aritmatika Sederhana">
+                    <div class="flip-card-inner">
+                        <div class="flip-face flip-back">
+                            <span class="card-back-index">CARD 07 // STUDI KASUS</span>
+                            <div class="card-back-keyword">EXAMPLE 02<span>.</span></div>
+                            <p class="card-back-subtitle">Parsing Ekspresi Aritmatika Bersarang <span
+                                    class="math-inline">(id + id) * id</span></p>
+                            <span class="flip-prompt-pill">Klik kartu untuk membalik ↻</span>
+                        </div>
+
+                        <div class="flip-face flip-front">
+                            <div>
+                                <div class="card-header-row">
+                                    <span class="card-badge">EXAMPLE 02 // PARSING EKSPRESI</span>
+                                    <div class="card-header-right">
+                                        <span class="math-inline">(id + id) * id</span>
+                                        <button type="button" class="flip-close-btn" aria-label="Balik kartu kembali">↻
+                                            Tutup</button>
+                                    </div>
+                                </div>
+                                <h3 class="bento-title">Contoh 2: Ekspresi Aritmatika Sederhana</h3>
+                                <p class="bento-text">
+                                    Memodelkan prioritas operasi aritmatika dan pengelompokan tanda kurung yang dapat
+                                    bersarang secara rekursif.
+                                </p>
+                                <div class="formula-block">
+                                    <span class="label-mini">Aturan Produksi CFG</span>
+                                    E &rarr; E + E | E * E | (E) | id
+                                </div>
+                                <div class="formula-block">
+                                    <span class="label-mini">Contoh Derivasi Leftmost</span>
+                                    E &rArr; E * E &rArr; (E) * E &rArr; (E + E) * E &rArr; (id + id) * id
+                                </div>
+                            </div>
+                            <p class="bento-text" style="margin-bottom: 0; font-size: 0.87rem;">
+                                <strong>Fungsi Utama:</strong> Mampu menghasilkan struktur valid seperti <span
+                                    class="math-inline">(id + id) * id</span> sekaligus memastikan setiap kurung buka
+                                memiliki pasangan kurung tutup yang tepat.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECTION 3: FLOW STEP PEMANFAATAN TEORI (MIRIP BAGIAN 1)
+             + SIMULASI REGEX DI LUAR FLOW STEP (SEMBUNYI SAAT LOGO DIBUKA)
+             ========================================================= -->
+        <section class="page-section apps-flow-section" id="section-3">
+            <header class="apps-flow-header">
+                <h2 class="section-heading">Pemanfaatan Pengetahuan Teori Bahasa Formal dan Automata<span
+                        class="dot">.</span></h2>
+                <p class="section-lead" id="apps-instruction-hint" style="margin-bottom: 0;">
+                    Klik logo angka (1 – 5) untuk memperbesar dan melihat penjelasan terkait pemanfaatan teori bahasa
+                    formal dan automata.
+                </p>
+            </header>
+
+            <!-- FLOW STEP TIMELINE (1 - 5) MIRIP DESAIN BAGIAN 1 -->
+            <div class="apps-timeline-viewport" id="apps-timeline-viewport">
+                <div class="center-focus-guide"></div>
+
+                <div class="apps-timeline-track" id="apps-timeline-track">
+                    <svg class="wave-svg" viewBox="0 0 1280 360" fill="none">
+                        <defs>
+                            <linearGradient id="appsWaveStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#FF6D29" stop-opacity="0.1" />
+                                <stop offset="12%" stop-color="#FF6D29" stop-opacity="0.95" />
+                                <stop offset="50%" stop-color="#FFB26B" stop-opacity="1" />
+                                <stop offset="88%" stop-color="#FF6D29" stop-opacity="0.95" />
+                                <stop offset="100%" stop-color="#FF6D29" stop-opacity="0.1" />
+                            </linearGradient>
+
+                            <filter id="appsWaveGlow" x="-10%" y="-20%" width="120%" height="140%">
+                                <feGaussianBlur stdDeviation="5" result="blur" />
+                                <feMerge>
+                                    <feMergeNode in="blur" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                        </defs>
+
+                        <path
+                            d="M 40 190 C 90 235, 125 235, 160 235 C 245 235, 315 120, 400 120 C 485 120, 555 245, 640 245 C 725 245, 795 120, 880 120 C 965 120, 1035 235, 1120 235 C 1170 235, 1205 210, 1240 185"
+                            stroke="rgba(255, 109, 41, 0.24)" stroke-width="9" stroke-linecap="round" />
+
+                        <path
+                            d="M 40 190 C 90 235, 125 235, 160 235 C 245 235, 315 120, 400 120 C 485 120, 555 245, 640 245 C 725 245, 795 120, 880 120 C 965 120, 1035 235, 1120 235 C 1170 235, 1205 210, 1240 185"
+                            stroke="url(#appsWaveStroke)" stroke-width="3.2" stroke-linecap="round"
+                            filter="url(#appsWaveGlow)" />
+                    </svg>
+
+                    <!-- LOGO 1 -->
+                    <div class="apps-node" data-app-index="0">
+                        <button class="hex-btn" aria-label="Pemanfaatan 1">
+                            <span class="hex-glow"></span>
+                            <span class="hex-border"></span>
+                            <span class="hex-shape"></span>
+                            <span class="hex-number">1</span>
+                        </button>
+                    </div>
+
+                    <!-- LOGO 2 -->
+                    <div class="apps-node" data-app-index="1">
+                        <button class="hex-btn" aria-label="Pemanfaatan 2">
+                            <span class="hex-glow"></span>
+                            <span class="hex-border"></span>
+                            <span class="hex-shape"></span>
+                            <span class="hex-number">2</span>
+                        </button>
+                    </div>
+
+                    <!-- LOGO 3 -->
+                    <div class="apps-node" data-app-index="2">
+                        <button class="hex-btn" aria-label="Pemanfaatan 3">
+                            <span class="hex-glow"></span>
+                            <span class="hex-border"></span>
+                            <span class="hex-shape"></span>
+                            <span class="hex-number">3</span>
+                        </button>
+                    </div>
+
+                    <!-- LOGO 4 -->
+                    <div class="apps-node" data-app-index="3">
+                        <button class="hex-btn" aria-label="Pemanfaatan 4">
+                            <span class="hex-glow"></span>
+                            <span class="hex-border"></span>
+                            <span class="hex-shape"></span>
+                            <span class="hex-number">4</span>
+                        </button>
+                    </div>
+
+                    <!-- LOGO 5 -->
+                    <div class="apps-node" data-app-index="4">
+                        <button class="hex-btn" aria-label="Pemanfaatan 5">
+                            <span class="hex-glow"></span>
+                            <span class="hex-border"></span>
+                            <span class="hex-shape"></span>
+                            <span class="hex-number">5</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIMULASI REGEX DI LUAR FLOW STEP (OTOMATIS SEMBUNYI SAAT LOGO DIBUKA) -->
+            <div class="external-simulator-container" id="external-simulator-container">
+                <div class="external-sim-card">
+                    <div class="card-header-row">
+                        <span class="card-badge">INTERACTIVE SANDBOX // REGEX &amp; LEXICAL VALIDATOR</span>
+                        <span class="card-badge">LIVE PATTERN TESTER</span>
+                    </div>
+                    <h3 class="bento-title">Uji Coba Pola Regular Expression (Lexical Scanner &amp; Validasi Input)
+                    </h3>
+                    <p class="bento-text">
+                        Pilih kategori pola di bawah ini, lalu ubah teks di dalam kotak input untuk menguji secara
+                        langsung apakah string cocok (<strong>MATCH</strong>) dengan aturan ekspresi reguler yang
+                        digunakan oleh <em>Lexical Analyzer</em> maupun validasi formulir.
+                    </p>
+
+                    <div class="interactive-sandbox-panel" id="regex-validator-sandbox">
+                        <div class="sandbox-tabs" id="regex-preset-tabs">
+                            <button type="button" class="sandbox-tab-btn" data-preset="number">a number (integer or
+                                decimal)</button>
+                            <button type="button" class="sandbox-tab-btn" data-preset="email">an email-like shape (not
+                                full validation)</button>
+                            <button type="button" class="sandbox-tab-btn active" data-preset="identifier">an
+                                identifier</button>
+                        </div>
+
+                        <div class="regex-pattern-pill" id="regex-pattern-display">/^[A-Za-z_][A-Za-z0-9_]*$/</div>
+
+                        <input type="text" class="regex-input-field" id="regex-test-input" value="total_1"
+                            placeholder="Ketik string untuk diuji..."
+                            aria-label="Input string uji pola Regular Expression" />
+
+                        <div class="regex-result-row">
+                            <span class="match-badge is-match" id="regex-match-badge">MATCH</span>
+                            <span class="match-example-hint" id="regex-example-hint">e.g. total_1</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Panel Serangkaian Teks Penjelasan (Untuk Section 1 & Section 3) -->
     <section class="detail-panel-wrapper" id="detail-panel-wrapper">
         <article class="detail-card" id="detail-card">
-            <div class="detail-top-bar">
-                <span class="detail-step-badge" id="detail-badge">STAGE 01 / 04</span>
-            </div>
+            <span class="detail-step-badge" id="detail-badge">STAGE 01 / 04</span>
 
             <h2 class="detail-title" id="detail-title">01. Apa itu Computational Complexity?</h2>
             <div class="detail-body" id="detail-description">
@@ -870,23 +2861,55 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            // =================================================================
+            // ELEMEN & VARIABEL SECTION 1
+            // =================================================================
             const viewport = document.getElementById('timeline-viewport');
             const track = document.getElementById('timeline-track');
             const nodes = document.querySelectorAll('.process-node');
+            const instructionHint = document.getElementById('instruction-hint');
+            const sec1SimulatorContainer = document.getElementById('sec1-simulator-container');
             const detailWrapper = document.getElementById('detail-panel-wrapper');
             const detailCard = document.getElementById('detail-card');
             const detailBadge = document.getElementById('detail-badge');
             const detailTitle = document.getElementById('detail-title');
             const detailDescription = document.getElementById('detail-description');
-            const instructionHint = document.getElementById('instruction-hint');
             const backBtn = document.getElementById('back-to-prev-btn');
             const transitionOverlay = document.getElementById('transition-overlay');
+            const eclipseLabel = document.getElementById('eclipse-label');
+
+            // Elemen Section 3 (Flow Step & Simulator Luar)
+            const appsViewport = document.getElementById('apps-timeline-viewport');
+            const appsTrack = document.getElementById('apps-timeline-track');
+            const appsNodes = document.querySelectorAll('.apps-node');
+            const appsInstructionHint = document.getElementById('apps-instruction-hint');
+            const externalSimulatorContainer = document.getElementById('external-simulator-container');
+
+            // Elemen Garis Transisi Scroll di Sisi Kanan
+            const sections = [
+                document.getElementById('section-1'),
+                document.getElementById('section-2'),
+                document.getElementById('section-3')
+            ];
+            const flowNodeBtns = document.querySelectorAll('.flow-node-btn');
+            const flowSegmentFills = document.querySelectorAll('.flow-segment-fill');
+            const flowNextArrow = document.getElementById('flow-next-arrow');
 
             const TRACK_WIDTH = 1280;
             const TRACK_HEIGHT = 360;
             let isTransitioning = false;
+            let activeIndex = null;
+            let activeAppIndex = null;
+            let currentSectionIndex = 0;
 
-            // --- ANIMASI TRANSISI & ECLIPSE LOADER SAAT KEMBALI (SAMA DENGAN INDEX.HTML) ---
+            // --- ANIMASI MUNCUL HALAMAN (LANGSUNG TANPA OVERLAY LOADING DARI PAGE 1) ---
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    document.body.classList.add('loaded');
+                });
+            });
+
+            // --- ANIMASI TRANSISI KEMBALI KE PAGE 1 (DENGAN ECLIPSE LOADING) ---
             if (backBtn && transitionOverlay) {
                 backBtn.addEventListener('click', (e) => {
                     e.preventDefault();
@@ -894,45 +2917,513 @@
                     isTransitioning = true;
 
                     const targetUrl = backBtn.getAttribute('href');
-
-                    // 1. Trigger efek klik tombol
                     backBtn.classList.add('clicked');
+                    if (eclipseLabel) eclipseLabel.textContent = 'LOADING';
 
-                    // 2. Konten halaman mengecil & memudar halus
-                    setTimeout(() => {
-                        document.body.classList.add('exiting');
-                    }, 220);
-
-                    // 3. Munculkan layar transisi penuh dengan Eclipse Loader
                     setTimeout(() => {
                         transitionOverlay.classList.add('active');
-                    }, 450);
+                    }, 120);
 
-                    // 4. Pindah kembali ke halaman sebelumnya setelah animasi selesai
                     setTimeout(() => {
                         window.location.href = targetUrl;
-                    }, 1850);
+                    }, 1150);
                 });
 
-                // Reset state jika user memakai tombol Back browser (bfcache)
                 window.addEventListener('pageshow', (e) => {
                     if (e.persisted) {
                         isTransitioning = false;
                         backBtn.classList.remove('clicked');
-                        document.body.classList.remove('exiting');
                         transitionOverlay.classList.remove('active');
+                        document.body.classList.add('loaded');
                     }
                 });
             }
 
-            // Materi lengkap untuk Logo 1, 2, 3, dan 4
+            // --- LOGIKA GARIS TRANSISI SCROLL DI SISI KANAN ---
+            function updateRightFlowRail() {
+                const scrollY = window.scrollY;
+                const viewportH = window.innerHeight;
+
+                if (scrollY > viewportH * 0.45 && activeIndex !== null) {
+                    setOverviewView();
+                }
+
+                const sec3 = sections[2];
+                if (sec3 && activeAppIndex !== null) {
+                    const rect3 = sec3.getBoundingClientRect();
+                    if (rect3.top > viewportH * 0.55 || rect3.bottom < viewportH * 0.25) {
+                        setAppsOverviewView();
+                    }
+                }
+
+                let activeSec = 0;
+                sections.forEach((sec, idx) => {
+                    if (!sec) return;
+                    const rect = sec.getBoundingClientRect();
+                    if (rect.top <= viewportH * 0.48) {
+                        activeSec = idx;
+                    }
+                });
+                currentSectionIndex = activeSec;
+
+                flowNodeBtns.forEach((btn, idx) => {
+                    btn.classList.toggle('active', idx === activeSec);
+                    btn.classList.toggle('passed', idx < activeSec);
+                });
+
+                flowSegmentFills.forEach((fill, idx) => {
+                    const startSec = sections[idx];
+                    const endSec = sections[idx + 1];
+                    if (!startSec || !endSec) return;
+
+                    const startTop = startSec.offsetTop;
+                    const endTop = endSec.offsetTop;
+                    const distance = Math.max(endTop - startTop, 1);
+                    const progress = Math.min(Math.max((scrollY - startTop) / distance, 0), 1);
+                    fill.style.height = `${progress * 100}%`;
+                });
+
+                if (flowNextArrow) {
+                    const isAtBottom = activeSec === sections.length - 1;
+                    flowNextArrow.classList.toggle('at-bottom', isAtBottom);
+                    flowNextArrow.title = isAtBottom ? 'Kembali ke atas' : 'Gulir ke bagian berikutnya';
+                }
+            }
+
+            flowNodeBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const targetId = btn.getAttribute('data-target');
+                    const targetEl = document.getElementById(targetId);
+                    if (targetEl) {
+                        targetEl.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            });
+
+            if (flowNextArrow) {
+                flowNextArrow.addEventListener('click', () => {
+                    const nextIdx = (currentSectionIndex + 1) % sections.length;
+                    sections[nextIdx]?.scrollIntoView({ behavior: 'smooth' });
+                });
+            }
+
+            window.addEventListener('scroll', updateRightFlowRail, { passive: true });
+            updateRightFlowRail();
+
+            // =================================================================
+            // SIMULATOR BAGIAN 01: ASYMPTOTIC GROWTH & TRACTABILITY COMPARATOR
+            // =================================================================
+            const complexityNTabs = document.querySelectorAll('#complexity-n-tabs .sandbox-tab-btn');
+            const complexityBarsList = document.getElementById('complexity-bars-list');
+            const complexityStatusBadge = document.getElementById('complexity-status-badge');
+            const complexitySummaryHint = document.getElementById('complexity-summary-hint');
+
+            let selectedComplexityN = 16;
+
+            function formatBigIntNumber(val) {
+                return val.toLocaleString('id-ID');
+            }
+
+            function renderComplexitySimulator() {
+                if (!complexityBarsList) return;
+                const n = selectedComplexityN;
+
+                complexityNTabs.forEach((btn) => {
+                    btn.classList.toggle('active', Number(btn.dataset.n) === n);
+                });
+
+                const logN = Math.round(Math.log2(n));
+                const rows = [
+                    {
+                        notation: 'O(1)',
+                        label: 'Constant',
+                        steps: '1 langkah',
+                        pct: 4,
+                        tier: 'tractable'
+                    },
+                    {
+                        notation: 'O(log n)',
+                        label: 'Logarithmic',
+                        steps: `${logN} langkah`,
+                        pct: Math.max(7, Math.round((logN / 128) * 35)),
+                        tier: 'tractable'
+                    },
+                    {
+                        notation: 'O(n log n)',
+                        label: 'Linearithmic (Sorting)',
+                        steps: `${formatBigIntNumber(n * logN)} langkah`,
+                        pct: Math.min(48, Math.max(14, Math.round(((n * logN) / 16384) * 45))),
+                        tier: 'tractable'
+                    },
+                    {
+                        notation: 'O(n²)',
+                        label: 'Quadratic (Tractable P)',
+                        steps: `${formatBigIntNumber(n * n)} langkah`,
+                        pct: Math.min(68, Math.max(22, Math.round(((n * n) / 16384) * 65))),
+                        tier: 'warning'
+                    },
+                    {
+                        notation: 'O(2ⁿ)',
+                        label: 'Exponential (Intractable)',
+                        steps: n <= 32
+                            ? `${formatBigIntNumber(Math.pow(2, n))} langkah`
+                            : `2^${n} (≈ ${(Math.pow(2, n)).toExponential(2)} langkah)`,
+                        pct: 100,
+                        tier: 'intractable'
+                    }
+                ];
+
+                complexityBarsList.innerHTML = rows.map((row) => `
+                    <div class="complexity-bar-item">
+                        <div class="complexity-bar-top">
+                            <span class="complexity-bar-name">${row.notation} <span>— ${row.label}</span></span>
+                            <span class="complexity-bar-ops">${row.steps}</span>
+                        </div>
+                        <div class="complexity-bar-track">
+                            <div class="complexity-bar-fill ${row.tier}" style="width: ${row.pct}%;"></div>
+                        </div>
+                    </div>
+                `).join('');
+
+                if (n <= 16) {
+                    complexityStatusBadge.textContent = 'TRACTABLE GAP';
+                    complexityStatusBadge.className = 'match-badge is-match';
+                    complexitySummaryHint.textContent = `Pada n = ${n}, O(n²) butuh ${formatBigIntNumber(n * n)} langkah sedangkan O(2ⁿ) melonjak menjadi ${formatBigIntNumber(Math.pow(2, n))} langkah.`;
+                } else {
+                    complexityStatusBadge.textContent = 'EXPONENTIAL EXPLOSION';
+                    complexityStatusBadge.className = 'match-badge no-match';
+                    const expStr = n <= 32 ? formatBigIntNumber(Math.pow(2, n)) : `2^${n}`;
+                    complexitySummaryHint.textContent = `Pada n = ${n}, O(n²) tetap efisien (${formatBigIntNumber(n * n)} langkah), sedangkan O(2ⁿ) meledak menjadi ${expStr} langkah (Intractable).`;
+                }
+            }
+
+            if (complexityBarsList) {
+                complexityNTabs.forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        selectedComplexityN = Number(btn.dataset.n);
+                        renderComplexitySimulator();
+                    });
+                });
+                renderComplexitySimulator();
+            }
+
+            // =================================================================
+            // 0. LOGIKA 3D FLIP CARDS PADA BAGIAN 02
+            // =================================================================
+            const section2Cards = document.querySelectorAll('#section-2 .flip-card');
+            const flipAllOpenBtn = document.getElementById('flip-all-open-btn');
+            const flipAllCloseBtn = document.getElementById('flip-all-close-btn');
+
+            section2Cards.forEach((card) => {
+                card.addEventListener('click', () => {
+                    if (!card.classList.contains('flipped')) {
+                        card.classList.add('flipped');
+                    }
+                });
+
+                card.addEventListener('keydown', (e) => {
+                    if ((e.key === 'Enter' || e.key === ' ') && e.target === card) {
+                        e.preventDefault();
+                        card.classList.toggle('flipped');
+                    }
+                });
+
+                const closeBtn = card.querySelector('.flip-close-btn');
+                if (closeBtn) {
+                    closeBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        card.classList.remove('flipped');
+                    });
+                }
+            });
+
+            if (flipAllOpenBtn) {
+                flipAllOpenBtn.addEventListener('click', () => {
+                    section2Cards.forEach((card) => card.classList.add('flipped'));
+                });
+            }
+
+            if (flipAllCloseBtn) {
+                flipAllCloseBtn.addEventListener('click', () => {
+                    section2Cards.forEach((card) => card.classList.remove('flipped'));
+                });
+            }
+
+            // =================================================================
+            // 1. INTERACTIVE CFG DERIVATION STEPPER (BAGIAN 02)
+            // =================================================================
+            const cfgTabBtns = document.querySelectorAll('#cfg-n-tabs .sandbox-tab-btn');
+            const cfgStageBox = document.getElementById('cfg-stage-box');
+            const cfgStepCaption = document.getElementById('cfg-step-caption');
+            const cfgPrevBtn = document.getElementById('cfg-prev-btn');
+            const cfgNextBtn = document.getElementById('cfg-next-btn');
+            const cfgAllBtn = document.getElementById('cfg-all-btn');
+            const cfgResetBtn = document.getElementById('cfg-reset-btn');
+
+            let cfgN = 2;
+            let cfgCurrentStep = 0;
+            let cfgShowAll = false;
+
+            function buildCfgSteps(n) {
+                const steps = [];
+                steps.push({
+                    tokens: ['S'],
+                    caption: 'Start from the start symbol S.'
+                });
+
+                for (let k = 1; k <= n; k++) {
+                    const leftA = Array(k).fill('a');
+                    const rightB = Array(k).fill('b');
+                    steps.push({
+                        tokens: [...leftA, 'S', ...rightB],
+                        caption: `Step ${k}: Apply production S → aSb.`
+                    });
+                }
+
+                if (n === 0) {
+                    steps.push({
+                        tokens: ['ε'],
+                        caption: 'Final step: Apply production S → ε (empty string).'
+                    });
+                } else {
+                    const finalTokens = [...Array(n).fill('a'), ...Array(n).fill('b')];
+                    steps.push({
+                        tokens: finalTokens,
+                        caption: `Final step: Apply S → ε to obtain terminal string "${finalTokens.join('')}".`
+                    });
+                }
+
+                return steps;
+            }
+
+            function renderCfgDerivation() {
+                if (!cfgStageBox || !cfgStepCaption) return;
+                const steps = buildCfgSteps(cfgN);
+                const maxStep = steps.length - 1;
+
+                cfgTabBtns.forEach((btn) => {
+                    btn.classList.toggle('active', Number(btn.dataset.n) === cfgN);
+                });
+
+                cfgPrevBtn.disabled = cfgShowAll || cfgCurrentStep <= 0;
+                cfgNextBtn.disabled = cfgShowAll || cfgCurrentStep >= maxStep;
+                cfgAllBtn.classList.toggle('active-toggle', cfgShowAll);
+                cfgAllBtn.textContent = cfgShowAll ? 'Single step view' : 'Show all steps';
+
+                cfgStageBox.innerHTML = '';
+
+                if (cfgShowAll) {
+                    const trailWrap = document.createElement('div');
+                    trailWrap.className = 'all-steps-trail';
+
+                    steps.forEach((st, idx) => {
+                        if (idx > 0) {
+                            const arrow = document.createElement('span');
+                            arrow.className = 'arrow-sep';
+                            arrow.textContent = '⇒';
+                            trailWrap.appendChild(arrow);
+                        }
+                        const chip = document.createElement('span');
+                        chip.className = 'step-chip' + (idx === maxStep ? ' final-chip' : '');
+                        chip.textContent = st.tokens.join('');
+                        trailWrap.appendChild(chip);
+                    });
+
+                    cfgStageBox.appendChild(trailWrap);
+                    const finalStr = cfgN === 0 ? 'ε (empty string)' : 'a'.repeat(cfgN) + 'b'.repeat(cfgN);
+                    cfgStepCaption.textContent = `Complete derivation for n = ${cfgN}: ${steps.length - 1} production steps → ${finalStr}.`;
+                } else {
+                    const activeData = steps[cfgCurrentStep];
+                    activeData.tokens.forEach((tok) => {
+                        const span = document.createElement('span');
+                        span.className = 'derivation-token';
+                        if (tok === 'S') {
+                            span.classList.add('non-terminal');
+                        } else if (tok === 'a') {
+                            span.classList.add('terminal-a');
+                        } else if (tok === 'b') {
+                            span.classList.add('terminal-b');
+                        } else {
+                            span.classList.add('epsilon-sym');
+                        }
+                        span.textContent = tok;
+                        cfgStageBox.appendChild(span);
+                    });
+                    cfgStepCaption.textContent = activeData.caption;
+                }
+            }
+
+            if (cfgStageBox) {
+                cfgTabBtns.forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        cfgN = Number(btn.dataset.n);
+                        cfgCurrentStep = 0;
+                        cfgShowAll = false;
+                        renderCfgDerivation();
+                    });
+                });
+
+                cfgPrevBtn.addEventListener('click', () => {
+                    if (cfgCurrentStep > 0) {
+                        cfgCurrentStep--;
+                        renderCfgDerivation();
+                    }
+                });
+
+                cfgNextBtn.addEventListener('click', () => {
+                    const maxStep = buildCfgSteps(cfgN).length - 1;
+                    if (cfgCurrentStep < maxStep) {
+                        cfgCurrentStep++;
+                        renderCfgDerivation();
+                    }
+                });
+
+                cfgAllBtn.addEventListener('click', () => {
+                    cfgShowAll = !cfgShowAll;
+                    renderCfgDerivation();
+                });
+
+                cfgResetBtn.addEventListener('click', () => {
+                    cfgCurrentStep = 0;
+                    cfgShowAll = false;
+                    renderCfgDerivation();
+                });
+
+                renderCfgDerivation();
+            }
+
+            // =================================================================
+            // 2. INTERACTIVE REGEX VALIDATOR (BAGIAN 03 - DI LUAR FLOW STEP)
+            // =================================================================
+            const regexPresetTabs = document.querySelectorAll('#regex-preset-tabs .sandbox-tab-btn');
+            const regexPatternDisplay = document.getElementById('regex-pattern-display');
+            const regexTestInput = document.getElementById('regex-test-input');
+            const regexMatchBadge = document.getElementById('regex-match-badge');
+            const regexExampleHint = document.getElementById('regex-example-hint');
+
+            const regexPresets = {
+                number: {
+                    regex: /^[+-]?\d+(\.\d+)?$/,
+                    display: '/^[+-]?\\d+(\\.\\d+)?$/',
+                    sample: '3.14',
+                    exampleText: 'e.g. 3.14 or -42'
+                },
+                email: {
+                    regex: /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/,
+                    display: '/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$/',
+                    sample: 'user@example.com',
+                    exampleText: 'e.g. user@example.com'
+                },
+                identifier: {
+                    regex: /^[A-Za-z_][A-Za-z0-9_]*$/,
+                    display: '/^[A-Za-z_][A-Za-z0-9_]*$/',
+                    sample: 'total_1',
+                    exampleText: 'e.g. total_1'
+                }
+            };
+            let currentRegexKey = 'identifier';
+
+            function evaluateRegexInput() {
+                if (!regexTestInput || !regexMatchBadge) return;
+                const preset = regexPresets[currentRegexKey];
+                const isMatched = preset.regex.test(regexTestInput.value);
+
+                regexMatchBadge.textContent = isMatched ? 'MATCH' : 'NO MATCH';
+                regexMatchBadge.classList.toggle('is-match', isMatched);
+                regexMatchBadge.classList.toggle('no-match', !isMatched);
+            }
+
+            if (regexTestInput) {
+                regexPresetTabs.forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const key = btn.dataset.preset;
+                        if (!regexPresets[key]) return;
+                        currentRegexKey = key;
+
+                        regexPresetTabs.forEach((t) => t.classList.toggle('active', t.dataset.preset === key));
+                        const preset = regexPresets[key];
+                        regexPatternDisplay.textContent = preset.display;
+                        regexTestInput.value = preset.sample;
+                        regexExampleHint.textContent = preset.exampleText;
+                        evaluateRegexInput();
+                    });
+                });
+
+                regexTestInput.addEventListener('input', evaluateRegexInput);
+                evaluateRegexInput();
+            }
+
+            // --- SIMULATOR INTERAKTIF STACK LIFO PADA BAGIAN 02 (PDA) ---
+            const pdaTapeCells = document.querySelectorAll('#pda-tape .tape-cell');
+            const pdaStackEl = document.getElementById('pda-stack');
+            const pdaStatusEl = document.getElementById('pda-status');
+            const pdaNextBtn = document.getElementById('pda-next-btn');
+            const pdaResetBtn = document.getElementById('pda-reset-btn');
+
+            const pdaTimeline = [
+                { readIdx: 0, stack: ['a'], text: "Baca 'a' ke-1 -> PUSH(a) ke puncak Stack." },
+                { readIdx: 1, stack: ['a', 'a'], text: "Baca 'a' ke-2 -> PUSH(a) ke puncak Stack." },
+                { readIdx: 2, stack: ['a', 'a', 'a'], text: "Baca 'a' ke-3 -> PUSH(a) ke puncak Stack." },
+                { readIdx: 3, stack: ['a', 'a'], text: "Baca 'b' ke-1 -> POP(a) dari puncak Stack." },
+                { readIdx: 4, stack: ['a'], text: "Baca 'b' ke-2 -> POP(a) dari puncak Stack." },
+                { readIdx: 5, stack: [], text: "Baca 'b' ke-3 -> POP(a). Stack kosong & input habis: ACCEPTED!" }
+            ];
+            let pdaStep = -1;
+
+            function renderPdaSimulator() {
+                pdaTapeCells.forEach((cell, idx) => {
+                    cell.classList.remove('read', 'current');
+                    if (pdaStep >= 0) {
+                        if (idx < pdaStep) cell.classList.add('read');
+                        if (idx === pdaStep) cell.classList.add('current');
+                    } else if (idx === 0) {
+                        cell.classList.add('current');
+                    }
+                });
+
+                pdaStackEl.innerHTML = '<div class="stack-block base-z0">Z₀ (Dasar)</div>';
+                if (pdaStep >= 0) {
+                    const currentState = pdaTimeline[pdaStep];
+                    currentState.stack.forEach((sym) => {
+                        const block = document.createElement('div');
+                        block.className = 'stack-block';
+                        block.textContent = sym;
+                        pdaStackEl.appendChild(block);
+                    });
+                    pdaStatusEl.textContent = currentState.text;
+                } else {
+                    pdaStatusEl.textContent = 'Klik "Langkah Berikutnya" untuk mulai membaca pita input.';
+                }
+            }
+
+            if (pdaNextBtn && pdaResetBtn) {
+                pdaNextBtn.addEventListener('click', () => {
+                    if (pdaStep < pdaTimeline.length - 1) {
+                        pdaStep++;
+                    } else {
+                        pdaStep = -1;
+                    }
+                    renderPdaSimulator();
+                });
+
+                pdaResetBtn.addEventListener('click', () => {
+                    pdaStep = -1;
+                    renderPdaSimulator();
+                });
+            }
+
+            // =================================================================
+            // DATA MATERI SECTION 1
+            // =================================================================
             const processData = [
                 {
                     step: 'STAGE 01 / 04',
                     title: '01. Apa itu Computational Complexity?',
                     content: `
                         <p>
-                            Computational Complexity mengklasifikasikan masalah komputasi berdasarkan sumber daya fisik minimum terutama waktu eksekusi (<em>time</em>) dan ruang memori (<em>space</em>) yang dibutuhkan untuk menyelesaikannya seiring bertambahnya ukuran masukan (<span class="math-inline">n</span>).
+                            Computational Complexity mengklasifikasikan masalah komputasi berdasarkan sumber daya fisik minimum
+                            terutama waktu eksekusi (<em>time</em>) dan ruang memori (<em>space</em>) yang dibutuhkan untuk menyelesaikannya
+                            seiring bertambahnya ukuran masukan (<span class="math-inline">n</span>).
                         </p>
                     `
                 },
@@ -1063,17 +3554,119 @@
                 }
             ];
 
-            let activeIndex = null;
+            // =================================================================
+            // DATA MATERI SECTION 3 (FLOW STEP 1 - 5)
+            // =================================================================
+            const appsData = [
+                {
+                    step: 'STAGE 01 / 05',
+                    title: '01. Desain Compiler dan Interpreter',
+                    content: `
+                        <p>
+                            Seluruh bahasa pemrograman modern bergantung langsung pada Hierarki Chomsky untuk menerjemahkan kode sumber menjadi instruksi mesin yang dapat dieksekusi:
+                        </p>
+                        <ul>
+                            <li><strong>Lexical Analysis (Scanner):</strong> Menggunakan <em>Regular Expression</em> dan <em>Finite Automata</em> (Tipe 3) untuk memecah aliran karakter kode sumber menjadi unit token bermakna (<em>keyword, identifier, literal, operator</em>).</li>
+                            <li><strong>Syntax Analysis (Parser):</strong> Menggunakan <em>Context-Free Grammar</em> (CFG) dan variasi <em>Pushdown Automata</em> (seperti parser <strong>LL</strong> dan <strong>LR</strong>) untuk membangun <em>Abstract Syntax Tree</em> (AST) serta mendeteksi kesalahan sintaksis (<em>syntax error</em>) secara akurat.</li>
+                        </ul>
+                        <div class="app-pill-footer">
+                            <span class="tech-pill">DFA / NFA</span>
+                            <span class="tech-pill">CFG &amp; PDA</span>
+                            <span class="tech-pill">LL / LR Parser</span>
+                            <span class="tech-pill">Abstract Syntax Tree</span>
+                        </div>
+                    `
+                },
+                {
+                    step: 'STAGE 02 / 05',
+                    title: '02. Validasi Pola dan Pencarian Teks (Regex Engine)',
+                    content: `
+                        <p>
+                            Konsep ekuivalensi antara <em>Regular Expression</em> dengan <strong>NFA</strong> dan <strong>DFA</strong> menjadi mesin utama di balik pemrosesan teks berkecepatan tinggi:
+                        </p>
+                        <ul>
+                            <li><strong>Validasi Input Formulir:</strong> Memeriksa kesesuaian format alamat email, nomor telepon, kode pos, maupun aturan kompleksitas kata sandi secara instan sebelum diproses ke server.</li>
+                            <li><strong>Pencarian Log &amp; Editor Kode:</strong> Menjalankan pencarian pola pada jutaan baris log sistem berskala besar serta fitur <em>find-and-replace</em> berbasis ekspresi reguler di IDE maupun utilitas baris perintah (seperti <span class="math-inline">grep</span>).</li>
+                        </ul>
+                        <div class="app-pill-footer">
+                            <span class="tech-pill">Tipe 3 Regular Language</span>
+                            <span class="tech-pill">Regex &rarr; NFA &rarr; DFA</span>
+                            <span class="tech-pill">Pattern Matching</span>
+                        </div>
+                    `
+                },
+                {
+                    step: 'STAGE 03 / 05',
+                    title: '03. Pemrosesan Bahasa Alami (NLP) & Sintaks Data',
+                    content: `
+                        <p>
+                            Aturan tata bahasa formal memungkinkan komputer memahami hierarki kalimat manusia maupun struktur pertukaran data bertingkat:
+                        </p>
+                        <ul>
+                            <li><strong>Parsing Format Pertukaran Data:</strong> Memvalidasi dan mengurai struktur bersarang (<em>nested</em>) pada format <strong>JSON, XML, HTML</strong>, serta <strong>query SQL</strong> menggunakan tata bahasa bebas konteks agar setiap tag pembuka selalu cocok dengan penutupnya.</li>
+                            <li><strong>Natural Language Processing (NLP):</strong> Memodelkan struktur sintaksis frasa dan kalimat bahasa alami (<em>constituency parsing</em>) sebelum diolah lebih lanjut untuk analisis semantik maupun terjemahan mesin.</li>
+                        </ul>
+                        <div class="app-pill-footer">
+                            <span class="tech-pill">JSON / XML / HTML</span>
+                            <span class="tech-pill">SQL Query Parser</span>
+                            <span class="tech-pill">NLP Constituency Tree</span>
+                        </div>
+                    `
+                },
+                {
+                    step: 'STAGE 04 / 05',
+                    title: '04. Pemodelan Protokol dan Sistem Berbasis State (FSM)',
+                    content: `
+                        <p>
+                            Perancangan <em>Finite State Machine</em> (FSM) memodelkan sistem reaktif yang perilakunya bergantung pada urutan peristiwa (<em>event</em>) sebelumnya:
+                        </p>
+                        <ul>
+                            <li><strong>Protokol Jaringan:</strong> Mengatur siklus hidup koneksi TCP melalui perpindahan state eksplisit seperti <span class="math-inline">LISTEN</span>, <span class="math-inline">SYN-SENT</span>, <span class="math-inline">ESTABLISHED</span>, hingga <span class="math-inline">CLOSED</span>.</li>
+                            <li><strong>Logika Game &amp; Sistem Kontrol:</strong> Mengendalikan transisi perilaku karakter AI dalam <em>game</em> (<em>Patrol &rarr; Chase &rarr; Attack</em>), pengaturan lampu lalu lintas, hingga alur validasi transaksi mesin ATM.</li>
+                        </ul>
+                        <div class="app-pill-footer">
+                            <span class="tech-pill">TCP Handshake</span>
+                            <span class="tech-pill">Game AI State</span>
+                            <span class="tech-pill">Sistem Transaksi</span>
+                        </div>
+                    `
+                },
+                {
+                    step: 'STAGE 05 / 05',
+                    title: '05. Analisis Kompleksitas dan Batasan Komputasi',
+                    content: `
+                        <p>
+                            <strong>Mesin Turing (Tipe 0)</strong> menjadi tolok ukur universal untuk menilai batas kemampuan algoritma dalam menyelesaikan suatu persoalan komputasi:
+                        </p>
+                        <ul>
+                            <li><strong>Decidability (Keterputusan):</strong> Menentukan apakah suatu masalah memang memiliki algoritma yang pasti berhenti dengan jawaban benar untuk semua input, atau termasuk masalah tak terputuskan seperti <em>Halting Problem</em>.</li>
+                            <li><strong>Klasifikasi Efisiensi (P vs NP):</strong> Menjadi kerangka formal untuk mengklasifikasikan kebutuhan waktu dan memori algoritma ke dalam kelas <strong>P</strong>, <strong>NP</strong>, dan <strong>NP-Complete</strong>, sehingga insinyur perangkat lunak dapat memilih pendekatan eksak, aproksimasi, atau heuristik yang tepat.</li>
+                        </ul>
+                        <div class="app-pill-footer">
+                            <span class="tech-pill">Tipe 0 Turing Machine</span>
+                            <span class="tech-pill">Decidability</span>
+                            <span class="tech-pill">P vs NP</span>
+                        </div>
+                    `
+                }
+            ];
 
-            // 1. Tampilan Awal: Seluruh 1-2-3-4 dinaikkan lebih ke atas (41% tinggi viewport)
+            // =================================================================
+            // FUNGSI KONTROL SECTION 1 (FLOW STEP & SEMBUNYI SIMULATOR)
+            // =================================================================
             function setOverviewView(instant = false) {
                 activeIndex = null;
                 track.classList.remove('has-selection');
                 viewport.classList.remove('zoomed');
-                detailWrapper.classList.remove('visible');
                 instructionHint.style.opacity = '0.85';
-
+                if (sec1SimulatorContainer) {
+                    sec1SimulatorContainer.classList.remove('hidden-while-zoomed');
+                }
                 nodes.forEach(node => node.classList.remove('active'));
+
+                if (activeAppIndex === null) {
+                    detailWrapper.classList.remove('visible');
+                }
 
                 const vw = viewport.offsetWidth;
                 const vh = viewport.offsetHeight;
@@ -1085,8 +3678,11 @@
                 applyTransform(offsetX, offsetY, fitScale, instant);
             }
 
-            // 2. Tampilan Zoom-In: Memusatkan logo yang dipencet lebih ke atas & memperbesarnya
             function zoomToNode(index, instant = false) {
+                if (activeAppIndex !== null) {
+                    setAppsOverviewView(true);
+                }
+
                 activeIndex = index;
                 const targetNode = nodes[index];
                 if (!targetNode) return;
@@ -1094,6 +3690,9 @@
                 track.classList.add('has-selection');
                 viewport.classList.add('zoomed');
                 instructionHint.style.opacity = '0';
+                if (sec1SimulatorContainer) {
+                    sec1SimulatorContainer.classList.add('hidden-while-zoomed');
+                }
 
                 nodes.forEach((node, idx) => {
                     node.classList.toggle('active', idx === index);
@@ -1104,7 +3703,7 @@
                 const zoomScale = vw < 640 ? 1.2 : 1.44;
 
                 const targetScreenX = vw / 2;
-                const targetScreenY = vh * 0.22;
+                const targetScreenY = vh * 0.30;
 
                 const nodeX = targetNode.offsetLeft;
                 const nodeY = targetNode.offsetTop;
@@ -1113,9 +3712,81 @@
                 const offsetY = targetScreenY - nodeY * zoomScale;
 
                 applyTransform(offsetX, offsetY, zoomScale, instant);
+                showDetailPanel(processData[index]);
+            }
 
-                // Tampilkan & perbarui panel teks penjelasan
-                const data = processData[index];
+            // =================================================================
+            // FUNGSI KONTROL SECTION 3 (FLOW STEP & SEMBUNYI SIMULATOR)
+            // =================================================================
+            function setAppsOverviewView(instant = false) {
+                activeAppIndex = null;
+                if (appsTrack && appsViewport) {
+                    appsTrack.classList.remove('has-selection');
+                    appsViewport.classList.remove('zoomed');
+                }
+                if (appsInstructionHint) {
+                    appsInstructionHint.style.opacity = '0.85';
+                }
+                if (externalSimulatorContainer) {
+                    externalSimulatorContainer.classList.remove('hidden-while-zoomed');
+                }
+                appsNodes.forEach(node => node.classList.remove('active'));
+
+                if (activeIndex === null) {
+                    detailWrapper.classList.remove('visible');
+                }
+
+                if (!appsViewport || !appsTrack) return;
+                const vw = appsViewport.offsetWidth;
+                const vh = appsViewport.offsetHeight;
+
+                const fitScale = Math.min((vw * 0.94) / TRACK_WIDTH, (vh * 0.85) / TRACK_HEIGHT, 1.18);
+                const offsetX = (vw - TRACK_WIDTH * fitScale) / 2;
+                const offsetY = (vh * 0.41) - (TRACK_HEIGHT * fitScale) / 2;
+
+                applyAppsTransform(offsetX, offsetY, fitScale, instant);
+            }
+
+            function zoomToAppNode(index, instant = false) {
+                if (activeIndex !== null) {
+                    setOverviewView(true);
+                }
+
+                activeAppIndex = index;
+                const targetNode = appsNodes[index];
+                if (!targetNode || !appsViewport || !appsTrack) return;
+
+                appsTrack.classList.add('has-selection');
+                appsViewport.classList.add('zoomed');
+                if (appsInstructionHint) {
+                    appsInstructionHint.style.opacity = '0';
+                }
+                if (externalSimulatorContainer) {
+                    externalSimulatorContainer.classList.add('hidden-while-zoomed');
+                }
+
+                appsNodes.forEach((node, idx) => {
+                    node.classList.toggle('active', idx === index);
+                });
+
+                const vw = appsViewport.offsetWidth;
+                const vh = appsViewport.offsetHeight;
+                const zoomScale = vw < 640 ? 1.2 : 1.44;
+
+                const targetScreenX = vw / 2;
+                const targetScreenY = vh * 0.30;
+
+                const nodeX = targetNode.offsetLeft;
+                const nodeY = targetNode.offsetTop;
+
+                const offsetX = targetScreenX - nodeX * zoomScale;
+                const offsetY = targetScreenY - nodeY * zoomScale;
+
+                applyAppsTransform(offsetX, offsetY, zoomScale, instant);
+                showDetailPanel(appsData[index]);
+            }
+
+            function showDetailPanel(data) {
                 const wasAlreadyVisible = detailWrapper.classList.contains('visible');
 
                 if (wasAlreadyVisible) {
@@ -1151,7 +3822,19 @@
                 }
             }
 
-            // Event klik pada masing-masing logo 1, 2, 3, 4
+            function applyAppsTransform(x, y, scale, instant) {
+                if (!appsTrack) return;
+                if (instant) {
+                    appsTrack.style.transition = 'none';
+                    appsTrack.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+                    appsTrack.getBoundingClientRect();
+                    appsTrack.style.transition = '';
+                } else {
+                    appsTrack.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+                }
+            }
+
+            // Event Listeners Section 1
             nodes.forEach((node, index) => {
                 const btn = node.querySelector('.hex-btn');
                 btn.addEventListener('click', (e) => {
@@ -1164,34 +3847,69 @@
                 });
             });
 
-            // Klik area kosong pada viewport untuk kembali ke tampilan overview
             viewport.addEventListener('click', () => {
                 if (activeIndex !== null) {
                     setOverviewView();
                 }
             });
 
-            // Shortcut keyboard
+            // Event Listeners Section 3
+            appsNodes.forEach((node, index) => {
+                const btn = node.querySelector('.hex-btn');
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (activeAppIndex === index) {
+                        setAppsOverviewView();
+                    } else {
+                        zoomToAppNode(index);
+                    }
+                });
+            });
+
+            if (appsViewport) {
+                appsViewport.addEventListener('click', () => {
+                    if (activeAppIndex !== null) {
+                        setAppsOverviewView();
+                    }
+                });
+            }
+
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && activeIndex !== null) {
-                    setOverviewView();
-                } else if (e.key === 'ArrowRight' && activeIndex !== null) {
-                    zoomToNode((activeIndex + 1) % nodes.length);
-                } else if (e.key === 'ArrowLeft' && activeIndex !== null) {
-                    zoomToNode((activeIndex - 1 + nodes.length) % nodes.length);
+                if (e.key === 'Escape') {
+                    if (activeIndex !== null) setOverviewView();
+                    if (activeAppIndex !== null) setAppsOverviewView();
+                } else if (e.key === 'ArrowRight') {
+                    if (activeIndex !== null) {
+                        zoomToNode((activeIndex + 1) % nodes.length);
+                    } else if (activeAppIndex !== null) {
+                        zoomToAppNode((activeAppIndex + 1) % appsNodes.length);
+                    }
+                } else if (e.key === 'ArrowLeft') {
+                    if (activeIndex !== null) {
+                        zoomToNode((activeIndex - 1 + nodes.length) % nodes.length);
+                    } else if (activeAppIndex !== null) {
+                        zoomToAppNode((activeAppIndex - 1 + appsNodes.length) % appsNodes.length);
+                    }
                 }
             });
 
-            // Inisialisasi tampilan awal
             setOverviewView(true);
+            setAppsOverviewView(true);
 
-            // Penyesuaian otomatis saat ukuran jendela diubah
             window.addEventListener('resize', () => {
                 if (activeIndex === null) {
                     setOverviewView(true);
                 } else {
                     zoomToNode(activeIndex, true);
                 }
+
+                if (activeAppIndex === null) {
+                    setAppsOverviewView(true);
+                } else {
+                    zoomToAppNode(activeAppIndex, true);
+                }
+
+                updateRightFlowRail();
             });
         });
     </script>
